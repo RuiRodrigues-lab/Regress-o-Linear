@@ -1,0 +1,952 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Resumo visual de regressão linear simples e múltipla para o exame de Aprendizagem Supervisionada: mínimos quadrados interactivos, output do R anotado, pressupostos, outliers, selecção de variáveis e validação.">
+<title>Regressão linear: resumo para o exame</title>
+<meta name="claude:search" content="Resumo visual de regressão linear simples e múltipla para estudar para um exame de aprendizagem supervisionada. Tem uma recta de mínimos quadrados interactiva onde se arrastam pontos, um output do R anotado, réguas com os limiares de VIF, Durbin-Watson e Cook, galerias de gráficos de resíduos e uma lista de armadilhas. Parece uma cábula ou folha de revisão ilustrada, em português.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0f181d);--ink:light-dark(#121212,#e9eff2);--soft:light-dark(#343b40,#c2cfd6);--mute:light-dark(#5b646a,#93a7b2);--red:light-dark(#e3120b,#ff5d52);--slate:light-dark(#2e6f8e,#7cc1e0);--panel:light-dark(#e3ecf0,#1a2a33);--band:light-dark(#f1f5f7,#131f26);--rule:light-dark(#d2dce1,#2a3c46);--okz:light-dark(#c4dbe6,#24495c);--warnz:light-dark(#f7cdc8,#5a2a26);--badz:light-dark(#e3120b,#d0281f);--con:light-dark(#10191e,#081014);--coni:#dce6eb;--conm:#8a9fab;--conhl:rgba(255,93,82,.17)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+::selection{background:var(--red);color:#fff}
+pre,.scroll{overflow-x:auto}.scroll a{flex:none}html{scroll-padding-top:64px;scroll-behavior:smooth}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+h1,h2,h3{font-family:"Source Serif 4",Georgia,serif;font-weight:600;margin:0}
+h1{font-size:clamp(34px,4.6vw,52px);line-height:1.04;letter-spacing:-.015em;max-width:22ch}
+h2{font-size:clamp(26px,3.1vw,36px);line-height:1.1;letter-spacing:-.01em;max-width:26ch}
+h3{font-size:20px;line-height:1.25;margin-bottom:10px}
+p{margin:0 0 10px}ul,ol{margin:0;padding-left:1.15em}li{margin:5px 0}li::marker{color:var(--red)}
+a{color:inherit}strong{font-weight:600}
+code{font:13.5px ui-monospace,"Cascadia Mono",Consolas,monospace;background:var(--panel);padding:1px 5px;border-radius:3px;overflow-wrap:anywhere}
+.wrap{max-width:1240px;margin:0 auto;padding:0 clamp(16px,3vw,32px)}
+.small{font-size:14.5px}.mute{color:var(--mute)}.red{color:var(--red)}
+.mt{margin-top:24px}.mt2{margin-top:40px}
+button:focus-visible,a:focus-visible,input:focus-visible,li:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+
+/* cabeçalho */
+.top{padding-top:28px}
+.tab{display:inline-block;background:var(--red);color:#fff;font-weight:600;font-size:14px;padding:7px 12px;margin-bottom:22px}
+.hero{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(28px,4vw,56px);margin-top:28px;padding:26px 0 48px;border-top:1px solid var(--ink)}
+@media(max-width:900px){.hero{grid-template-columns:minmax(0,1fr)}}
+.lede{font:400 20px/1.45 "Source Serif 4",Georgia,serif;color:var(--soft);margin:0 0 28px;max-width:42ch}
+.lede strong{color:var(--ink)}
+.intro h3{font-size:18px}
+.exam{display:grid;border-bottom:1px solid var(--rule)}
+.exam a{display:grid;grid-template-columns:3em minmax(0,1fr) 2.6em;gap:4px 12px;align-items:baseline;text-decoration:none;padding:9px 6px;border-top:1px solid var(--rule);transition:background .15s}
+.exam a:hover{background:var(--band)}
+.exam a:hover .lab{color:var(--red)}
+.exam .q{font-weight:600;color:var(--red);font-size:14px}
+.exam .lab{font-size:15px;line-height:1.3;transition:color .15s}
+.exam .bar{display:block;height:5px;background:var(--slate);margin-top:7px;border-radius:3px}
+.exam .v{text-align:right;font:600 18px "Source Serif 4",Georgia,serif;font-variant-numeric:tabular-nums}
+
+/* gráfico interactivo */
+.fig h3{font-size:21px;margin-bottom:4px}
+#ols{display:block;width:100%;height:340px;margin-top:12px;touch-action:pan-y}
+#ols .hit{touch-action:none;cursor:grab;fill:transparent}
+#ols .hit:active{cursor:grabbing}
+#ols .hit:focus{outline:none}
+#ols .hit:focus-visible{stroke:var(--red);stroke-width:3}
+#ols text{font:13px Inter,system-ui,sans-serif;fill:var(--mute)}
+#ols text.yl{font:italic 600 19px "Source Serif 4",Georgia,serif;fill:var(--slate)}
+.ctrl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:0 28px;margin-top:8px}
+.ctrl label{display:grid;grid-template-columns:2.2em minmax(0,1fr) 3.6em;align-items:center;gap:10px}
+.ctrl label>span{font:600 17px Inter,system-ui,sans-serif}
+.ctrl output{text-align:right;font-variant-numeric:tabular-nums;font-weight:600;font-size:15px}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:44px;background:transparent;cursor:pointer;margin:0}
+input[type=range]::-webkit-slider-runnable-track{height:4px;background:var(--rule);border-radius:2px}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;margin-top:-8px;border-radius:50%;background:var(--red);border:3px solid var(--bg);box-shadow:0 0 0 1.5px var(--red)}
+input[type=range]::-moz-range-track{height:4px;background:var(--rule);border-radius:2px}
+input[type=range]::-moz-range-thumb{width:15px;height:15px;border-radius:50%;background:var(--red);border:3px solid var(--bg);box-shadow:0 0 0 1.5px var(--red)}
+.btns{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:2px}
+button{font:500 15px Inter,system-ui,sans-serif;min-height:44px;padding:0 16px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);cursor:pointer;border-radius:3px;transition:background .15s,border-color .15s,color .15s}
+button:hover{border-color:var(--ink)}
+button.pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button.pri:hover{background:var(--red);border-color:var(--red);color:#fff}
+.chk{display:inline-flex;align-items:center;gap:8px;min-height:44px;font-size:15px;padding:0 6px;cursor:pointer}
+.chk input{width:18px;height:18px;accent-color:var(--red)}
+.read{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 18px;margin-top:14px}
+.read div{border-top:1px solid var(--rule);padding:8px 0 4px}
+.read div:first-child{grid-column:1/-1;border-top:2px solid var(--ink)}
+.read b{display:block;font:600 24px/1.25 "Source Serif 4",Georgia,serif;font-variant-numeric:tabular-nums}
+.read div:first-child b{font-size:27px}
+.read span{font-size:13px;color:var(--mute)}
+.dec{display:flex;gap:2px;height:26px;margin-top:10px;font-size:13px;color:#fff;font-weight:600;border-radius:3px;overflow:hidden}
+.dec div{display:flex;align-items:center;padding:0 8px;white-space:nowrap;overflow:hidden}
+.cap{font-size:14px;color:var(--mute);margin-top:12px;line-height:1.5}
+
+/* navegação */
+nav.toc{background:color-mix(in srgb,var(--bg) 88%,transparent);-webkit-backdrop-filter:saturate(1.4) blur(10px);backdrop-filter:saturate(1.4) blur(10px);border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);z-index:5}
+nav.toc .scroll{display:flex;gap:2px;scrollbar-width:none;-webkit-mask-image:linear-gradient(90deg,transparent,#000 20px,#000 calc(100% - 20px),transparent);mask-image:linear-gradient(90deg,transparent,#000 20px,#000 calc(100% - 20px),transparent)}
+nav.toc .scroll::-webkit-scrollbar{display:none}
+nav.toc a{padding:13px 10px;text-decoration:none;font-size:14.5px;font-weight:500;white-space:nowrap;color:var(--soft);box-shadow:inset 0 -2px 0 transparent;transition:color .15s,box-shadow .15s}
+nav.toc a:hover{color:var(--ink);box-shadow:inset 0 -2px 0 var(--rule)}
+nav.toc a.cur{color:var(--red);box-shadow:inset 0 -2px 0 var(--red)}
+@media(min-width:900px){nav.toc{position:sticky;top:0}}
+
+/* bandas e cabeçalhos de secção */
+.band{padding:clamp(44px,6vw,76px) 0}
+.band.alt{background:var(--band)}
+.alt .panel,.alt .say,.alt figure svg,.alt .dgrid .h,.alt code,.alt .trap,.alt .role svg,.alt .chip{background:var(--bg)}
+.head{display:flex;justify-content:space-between;gap:12px 24px;align-items:flex-end;flex-wrap:wrap;margin-bottom:32px}
+.kick{color:var(--red);font-weight:600;font-size:15px;margin:0 0 8px}
+.ref{font-size:13px;color:var(--mute);border:1px solid var(--rule);padding:4px 11px;border-radius:999px}
+@media(min-width:600px){.ref{white-space:nowrap}}
+.g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:28px 40px}
+.g3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:24px 32px}
+.g4{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:20px 22px}
+.panel{background:var(--panel);padding:22px 24px;border-radius:4px}
+.say{background:var(--panel);padding:16px 20px;border-radius:4px}
+.say .k{font-size:13.5px;font-weight:600;color:var(--red);display:block;margin-bottom:5px}
+.say p{margin:0;font-size:15.5px;line-height:1.5}
+.f{font:400 21px/1.6 "Source Serif 4",Georgia,serif;margin:4px 0 10px}
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;font-size:.82em;line-height:1.25;margin:0 3px}
+.frac>span+span{border-top:1px solid currentColor}
+
+/* figuras pequenas */
+figure{margin:0}
+figure svg{display:block;width:100%;height:auto;background:var(--panel);border-radius:4px;color:var(--ink)}
+figcaption{font-size:14px;margin-top:9px;line-height:1.45;color:var(--soft)}
+figcaption b{font-weight:600;color:var(--ink)}
+.pill{display:inline-block;font:600 13px/1 Inter,system-ui,sans-serif;padding:4px 7px 3px;border-radius:3px;margin-right:7px;vertical-align:1px}
+.pill.ok{background:var(--okz);color:var(--ink)}.pill.bad{background:var(--red);color:#fff}
+
+/* anatomia da equação */
+.anat{display:flex;flex-wrap:wrap;gap:14px 4px;align-items:flex-start;margin:0 0 12px;padding:24px;background:var(--bg);border-radius:4px}
+.anat div{display:flex;flex-direction:column;align-items:center;text-align:center;max-width:9.5em}
+.anat .t{font:600 34px/1.15 "Source Serif 4",Georgia,serif;padding:2px 8px}
+.anat sub{font-size:.55em;vertical-align:-.3em;line-height:0}
+.anat .t.op{color:var(--mute);font-weight:400;padding:2px 2px}
+.anat .l{font-size:13px;color:var(--mute);border-top:2px solid var(--ink);padding-top:6px;margin-top:4px;line-height:1.3}
+.anat .red .t{color:var(--red)}.anat .red .l{border-color:var(--red)}
+
+/* dummies */
+.db{display:grid;gap:9px;margin:10px 0}
+.db .row{display:grid;grid-template-columns:8em minmax(0,1fr);gap:12px;align-items:center;font-size:15px}
+.db .trk{display:flex;gap:2px;height:32px;font-size:13px;font-weight:600;color:#fff;border-radius:3px;overflow:hidden}
+.db .trk div{display:flex;align-items:center;padding:0 8px;white-space:nowrap;overflow:hidden}
+.base{background:var(--slate)}.off{background:var(--red)}
+.db .tot{margin-left:10px;font:600 19px "Source Serif 4",Georgia,serif;align-self:center}
+
+/* papéis das variáveis */
+.role svg{display:block;width:100%;height:auto;background:var(--panel);border-radius:4px;padding:8px;margin-bottom:12px}
+.role svg text{font:600 14.5px Inter,system-ui,sans-serif;fill:var(--ink)}
+.role svg .nd{fill:var(--bg);stroke:var(--ink);stroke-width:1.4}
+.role svg .nd.m{stroke:var(--red);stroke-width:2}
+.role svg line{stroke:var(--ink);stroke-width:1.6;fill:none}
+.role svg .rd{stroke:var(--red)}.role svg .ds{stroke-dasharray:4 4}
+
+/* output do R */
+.outg{display:grid;grid-template-columns:minmax(0,1fr);gap:28px 36px;align-items:start}
+@media(min-width:1180px){.outg{grid-template-columns:minmax(0,7fr) minmax(0,5fr)}}
+@media(min-width:700px) and (max-width:1179px){.notes{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:28px}}
+.rout{background:var(--con);color:var(--coni);padding:16px 22px 20px;font:13.5px/1.6 ui-monospace,"Cascadia Mono",Consolas,monospace;overflow-x:auto;border-radius:6px;box-shadow:0 18px 40px -24px rgba(16,25,30,.55)}
+.rout::before{content:"R  ›  summary(modelo)";display:block;font:600 13px Inter,system-ui,sans-serif;color:var(--conm);margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid rgba(255,255,255,.09)}
+.rout .ln{white-space:pre}
+.rt{border-collapse:collapse;font:inherit;margin:2px 0}
+.rt th,.rt td{padding:0 0 0 14px;text-align:right;white-space:nowrap;font-weight:400}
+.rt th:first-child,.rt td:first-child{text-align:left;padding-left:0}
+.rt tr.ns td{color:var(--conm)}
+.hl{background:var(--conhl);box-shadow:0 0 0 2px var(--conhl);color:#fff;border-radius:1px}
+.n{display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:20px;border-radius:10px;background:var(--red);color:#fff;font:600 13px Inter,system-ui,sans-serif;margin:0 4px;vertical-align:1px}
+.on{outline:2px solid #ff6b60;outline-offset:3px;background:rgba(255,93,82,.34)}
+.notes{list-style:none;padding:0;margin:0;display:grid}
+.notes li{display:grid;grid-template-columns:30px minmax(0,1fr);gap:8px;padding:11px 8px;border-top:1px solid var(--rule);margin:0;transition:background .15s}
+.notes li:hover,.notes li:focus-visible{background:var(--bg)}
+.notes li p{margin:0;font-size:15px;line-height:1.5}
+.notes li b{font-weight:600}
+
+/* pressupostos */
+.dgrid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,1fr);gap:3px;font-size:14.5px;border-radius:4px;overflow:hidden}
+.dgrid div{padding:12px 14px;line-height:1.4}
+.dgrid .h{font-weight:600;background:var(--panel)}
+.dgrid .g{background:var(--okz)}.dgrid .b{background:var(--warnz)}
+.thr{display:grid;gap:20px}
+.thr .row{display:grid;grid-template-columns:minmax(0,15em) minmax(0,1fr);gap:6px 24px;align-items:start}
+.thr.one .row{grid-template-columns:minmax(0,1fr)}
+@media(max-width:600px){.thr .row{grid-template-columns:minmax(0,1fr)}}
+.thr .nm{font-weight:600;font-size:15px;line-height:1.3}
+.thr .nm span{display:block;font-weight:400;font-size:13px;color:var(--mute);margin-top:2px}
+.thr .zs{display:flex;gap:2px}
+.thr .z{display:flex;flex-direction:column}
+.thr .z i{display:block;height:12px}
+.thr .z:first-child i{border-radius:6px 0 0 6px}.thr .z:last-child i{border-radius:0 6px 6px 0}
+.thr .z small{font-size:13px;line-height:1.3;padding:6px 6px 0 0;color:var(--soft)}
+.zok i{background:var(--okz)}.zwarn i{background:var(--warnz)}.zbad i{background:var(--badz)}
+.zp1 i{background:var(--rule)}.zp2 i{background:var(--okz)}.zp3 i{background:var(--slate)}
+
+/* tabelas */
+table.t{width:100%;border-collapse:collapse;font-size:14.5px}
+table.t th{text-align:left;font-weight:600;font-size:13.5px;color:var(--mute);border-bottom:1.5px solid var(--ink);padding:8px 12px 8px 0;vertical-align:bottom}
+table.t td{border-bottom:1px solid var(--rule);padding:10px 12px 10px 0;vertical-align:top;line-height:1.45}
+table.t td:first-child{font-weight:600}
+table.t code{font-size:13px;color:var(--mute);background:none;padding:0;display:block;margin-top:3px}
+
+/* fichas de métodos, passos e barras */
+.chips{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:6px 0 14px}
+.chip{padding:4px 11px;border:1.5px solid var(--ink);font-size:14px;font-weight:500;white-space:nowrap;border-radius:999px;background:var(--panel)}
+.chip.r{border-color:var(--red);color:var(--red)}.chip.e{border-style:dashed;color:var(--mute);border-color:var(--mute)}
+.arr{color:var(--mute);font-size:14px}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:14px 6px;counter-reset:s}
+.steps div{border-top:3px solid var(--slate);padding:10px 14px 4px 0;font-size:15px;line-height:1.4}
+.steps div::before{counter-increment:s;content:"Passo " counter(s);display:block;font-size:13px;font-weight:600;color:var(--slate);margin-bottom:2px}
+.steps div.last{border-color:var(--red)}.steps div.last::before{color:var(--red)}
+.hb{display:grid;gap:7px}
+.hb .row{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:12px;align-items:center;font-size:14.5px}
+.hb .tr{display:flex;align-items:center;gap:8px}
+.hb .b{height:18px;border-radius:0 3px 3px 0}
+.hb .vv{font-variant-numeric:tabular-nums;font-weight:600;font-size:14px;white-space:nowrap}
+.split{display:flex;gap:2px;height:34px;font-size:14px;font-weight:600;color:#fff;margin:8px 0 12px;border-radius:3px;overflow:hidden}
+.split div{display:flex;align-items:center;justify-content:center;white-space:nowrap;overflow:hidden;padding:0 6px}
+.kf{display:grid;gap:3px;font-size:13px}
+.kf .row{display:grid;grid-template-columns:4.2em repeat(5,minmax(0,1fr));gap:3px;align-items:center}
+.kf i{display:block;height:22px;background:var(--okz);border-radius:2px}.kf i.v{background:var(--red)}
+
+/* armadilhas */
+.traps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:14px}
+.trap{background:var(--panel);padding:16px 18px;border-radius:4px}
+.trap .no{margin:0;font-weight:500;font-size:15.5px;line-height:1.45}
+.trap .yes{margin:10px 0 0;padding-top:10px;border-top:1px solid var(--rule);font-size:15px;line-height:1.5;color:var(--soft)}
+
+/* código */
+.codebox{position:relative}
+.codebox pre{background:var(--con);color:var(--coni);padding:22px 24px;margin:0;font:13.5px/1.65 ui-monospace,"Cascadia Mono",Consolas,monospace;border-radius:6px;box-shadow:0 18px 40px -24px rgba(16,25,30,.55)}
+.codebox pre .c{color:var(--conm)}
+.codebox button{position:absolute;top:12px;right:12px;background:var(--con);color:var(--coni);border-color:rgba(255,255,255,.28)}
+.codebox button:hover{border-color:#fff;background:var(--con)}
+
+footer{background:var(--band);border-top:1px solid var(--rule);padding:44px 0 60px;font-size:14.5px;color:var(--soft)}
+footer h3{font-size:18px;color:var(--ink)}
+
+@media(max-width:600px){table{font-size:13.5px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--rule)}table.t.stack td{display:flow-root;border:0!important;padding:3px 0;padding-inline-start:8em;text-align:start}table.t.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;font-weight:600;color:var(--mute)}.stack td:empty{display:none}.dgrid{font-size:13.5px}.dgrid div{padding:9px}.anat .t{font-size:28px}.panel{padding:18px}.g4{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 14px}figcaption{font-size:13.5px}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--ink);stroke:none"/></marker>
+<marker id="ahr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--red);stroke:none"/></marker>
+</defs></svg>
+
+<header class="wrap top">
+<span class="tab">Aprendizagem Supervisionada · MCDE 2026/27</span>
+<h1>Regressão linear: ler bem o output do R vale metade do exame</h1>
+<div class="hero">
+  <div class="intro">
+    <p class="lede">No teste de Fev. 2025, a regressão valeu 10 dos 20 valores, e todas as perguntas eram leitura de outputs e gráficos do R. Notação, limiares e regras de decisão da docente: <strong>α = 0,05 e p ≤ 0,05 → rejeita H₀</strong>.</p>
+    <h3>O Grupo 1 desse teste, pergunta a pergunta</h3>
+    <div class="exam" id="exam"></div>
+    <p class="small mute" style="margin-top:10px">Cada linha leva à secção que a resolve; a barra é a cotação. O Grupo 2 (LDA, QDA, Random Forest) fica para outro resumo.</p>
+  </div>
+  <div class="fig">
+    <h3>Mínimos quadrados: a recta que torna Σe² o mais pequeno possível</h3>
+    <p class="small mute">Arrasta os pontos (ou Tab e setas), ou mexe nos coeficientes para tirares a recta do óptimo.</p>
+    <svg id="ols" role="group" aria-label="Diagrama de dispersão de horas de estudo e nota final, com a recta de regressão e os resíduos. Tab selecciona um ponto; as setas movem-no."></svg>
+    <div class="ctrl">
+      <label for="s0"><span>β̂₀</span><input id="s0" type="range" min="-6" max="20" step="0.05"><output id="o0"></output></label>
+      <label for="s1"><span>β̂₁</span><input id="s1" type="range" min="-1" max="3" step="0.01"><output id="o1"></output></label>
+    </div>
+    <div class="btns">
+      <button class="pri" id="bmq" type="button">Recta de mínimos quadrados</button>
+      <button id="brs" type="button">Repor dados</button>
+      <label class="chk"><input id="csq" type="checkbox"> Ver os quadrados dos resíduos</label>
+    </div>
+    <div class="read">
+      <div><b id="req">–</b><span id="rst">Recta de mínimos quadrados</span></div>
+      <div><b id="rsq">–</b><span id="rsm">Σe² desta recta</span></div>
+      <div><b id="rr2">–</b><span>R² da recta de MQ</span></div>
+      <div><b id="rr">–</b><span>r de Pearson (R² = r²)</span></div>
+    </div>
+    <div class="dec" id="dec"></div>
+    <p class="cap">SQTotal = SQExp + SQRes; o R² é a parte azul. Dados do exemplo dos slides (RL I p. 31: horas de estudo × nota). Com estes dados o R dá ŷ = 6,60 + 1,35 × Horas e R² = 0,996. No exame, usa sempre os números do output que te derem.</p>
+  </div>
+</div>
+</header>
+
+<nav class="toc" aria-label="Secções"><div class="wrap scroll">
+<a href="#correlacao">Correlação</a><a href="#modelo">Modelo</a><a href="#coeficientes">Coeficientes</a><a href="#output">Output do R</a><a href="#qualidade">Qualidade</a><a href="#pressupostos">Pressupostos</a><a href="#outliers">Outliers</a><a href="#seleccao">Selecção</a><a href="#previsao">Previsão</a><a href="#armadilhas">Armadilhas</a><a href="#codigo">Código R</a>
+</div></nav>
+
+<main>
+
+<section id="correlacao" class="band"><div class="wrap">
+  <div class="head"><div><p class="kick">Correlação</p><h2>O r de Pearson mede associação linear, não mede efeitos nem causas</h2></div><span class="ref">RL I pp. 3–7, 27–30 · Ficha 02/12</span></div>
+  <div class="g4" id="corr"></div>
+  <div class="g2 mt">
+    <div>
+      <h3>O essencial</h3>
+      <ul>
+        <li><strong>−1 ≤ r ≤ 1.</strong> O sinal dá o sentido; perto de ±1 é forte, perto de 0 é fraca ou nula.</li>
+        <li><strong>r ≈ 0 não quer dizer "sem relação":</strong> só não há relação <em>linear</em>. A parábola tem r ≈ 0 e Y depende totalmente de X.</li>
+        <li><strong>Na regressão simples, R² = r².</strong> r = 0,80 → R² = 0,64. Ao contrário: R² = 0,64 → |r| = 0,80, com o sinal do declive.</li>
+        <li>A correlação não diz <em>quanto</em> Y muda quando X muda, nem distingue quem explica quem. Isso é a regressão, que serve para <strong>explicar</strong> e <strong>prever</strong>.</li>
+        <li>Variáveis qualitativas comparam-se com <strong>boxplots</strong>, não com r.</li>
+      </ul>
+    </div>
+    <div>
+      <h3>Intensidade de |r|</h3>
+      <div class="thr one" id="rscale"></div>
+      <p class="small mute" style="margin-top:8px">Cortes 0,3 e 0,7: regra prática habitual, não vem nos slides. Nos slides, r = 0,80 é "associação linear positiva forte".</p>
+      <div class="say mt">
+        <span class="k">Marginal não é parcial</span>
+        <p>No Exercício Integrador, a Formação tinha r = 0,03 com as Vendas e, no modelo múltiplo, é significativa (p &lt; 0,001). O r olha para a variável sozinha; o β̂ mantém as outras constantes. Correlações altas <em>entre</em> as X fazem suspeitar de multicolinearidade, a confirmar com o VIF.</p>
+      </div>
+    </div>
+  </div>
+</div></section>
+
+<section id="modelo" class="band alt"><div class="wrap">
+  <div class="head"><div><p class="kick">O modelo</p><h2>Os β são da população; as estimativas saem dos dados por mínimos quadrados</h2></div><span class="ref">RL I pp. 8–22 · RL II pp. 3–5</span></div>
+  <div class="anat">
+    <div><span class="t">Y</span><span class="l">dependente, explicada</span></div>
+    <div><span class="t op">=</span></div>
+    <div><span class="t">β<sub>0</sub></span><span class="l">ordenada na origem, intercepto ou constante</span></div>
+    <div><span class="t op">+</span></div>
+    <div><span class="t">β<sub>1</sub>X<sub>1</sub></span><span class="l">efeito parcial de X<sub>1</sub></span></div>
+    <div><span class="t op">+ … +</span></div>
+    <div><span class="t">β<sub>k</sub>X<sub>k</sub></span><span class="l">k variáveis independentes, explicativas</span></div>
+    <div><span class="t op">+</span></div>
+    <div class="red"><span class="t red">ε</span><span class="l">erro aleatório: o que não está no modelo</span></div>
+  </div>
+  <p class="small mute">Simples: uma só X. Múltipla: duas ou mais, e cada β lê-se "mantendo constantes as restantes".</p>
+  <div class="g3 mt">
+    <div class="panel">
+      <h3>População e estimativa</h3>
+      <table class="t">
+        <thead><tr><th>Modelo</th><th>Estimado</th></tr></thead>
+        <tbody>
+        <tr><td>Y = β₀ + β₁X + ε</td><td>Ŷ = β̂₀ + β̂₁X</td></tr>
+        <tr><td>β (desconhecido)</td><td>β̂ (sai do output)</td></tr>
+        <tr><td>ε, erro (não se observa)</td><td>eᵢ = yᵢ − ŷᵢ, resíduo</td></tr>
+        </tbody>
+      </table>
+      <p class="small" style="margin-top:10px">eᵢ &gt; 0: ponto acima da recta · eᵢ &lt; 0: abaixo · eᵢ = 0: sobre a recta. A recta descreve a <strong>tendência média</strong>, não cada observação.</p>
+    </div>
+    <div class="panel">
+      <h3>Mínimos quadrados</h3>
+      <p class="f">min Σ eᵢ² = min Σ (yᵢ − ŷᵢ)²</p>
+      <p class="small">Somam-se os <strong>quadrados</strong>: eliminam o sinal, penalizam mais os erros grandes e dão uma solução única. Com constante no modelo, Σ eᵢ = 0 (média dos resíduos nula).</p>
+      <p class="small mute">Extra, não vem nos slides: na simples, β̂₁ = Σ(x − x̄)(y − ȳ) / Σ(x − x̄)² e β̂₀ = ȳ − β̂₁x̄. A recta passa sempre por (x̄, ȳ).</p>
+    </div>
+    <div class="panel">
+      <h3>Ponte com o Coursera</h3>
+      <p class="small">β̂₁ ↔ <em>w</em> · β̂₀ ↔ <em>b</em> · Σe² ↔ J(w, b), que só divide por 2m. Lá chegas aos coeficientes por <em>gradient descent</em>; aqui saem directamente do <code>lm()</code>.</p>
+      <p class="small">A diferença que conta para o exame: a cadeira é <strong>inferencial</strong> (testes t e F, pressupostos, VIF), não de optimização.</p>
+    </div>
+  </div>
+</div></section>
+
+<section id="coeficientes" class="band"><div class="wrap">
+  <div class="head"><div><p class="kick">Interpretar coeficientes</p><h2>Cada coeficiente é uma diferença média, mantendo o resto constante, e nunca prova causa</h2></div><span class="ref">RL I pp. 14, 28–30 · RL II pp. 4–29</span></div>
+  <div class="g2">
+    <div class="say"><span class="k">Variável quantitativa</span><p>"Mantendo as restantes variáveis constantes, um aumento de 1 [unidade] em X está associado, em média, a um aumento (diminuição) de β̂ [unidades de Y]."</p></div>
+    <div class="say"><span class="k">Dummy (variável qualitativa)</span><p>"Mantendo as restantes variáveis constantes, [categoria] apresenta, em média, valores de Y β̂ unidades superiores (inferiores) aos de [categoria de referência]."</p></div>
+    <div class="say"><span class="k">Constante β̂₀</span><p>Valor previsto de Y quando todas as X valem 0 e as qualitativas estão na referência. Muitas vezes sem interpretação prática (idade 0, 0 clientes).</p></div>
+    <div class="say"><span class="k">Interacção X₁ × X₂</span><p>Com Y = β₀ + β₁X₁ + β₂X₂ + β₃X₁X₂, o efeito de mais 1 em X₁ é <strong>β₁ + β₃X₂</strong>. Ex.: 5 + 2 × 2 = 9 com 2 anos de experiência, 5 + 2 × 10 = 25 com 10.</p></div>
+  </div>
+  <p class="small mute" style="margin-top:12px">Diz sempre "está associado a", nunca "provoca". Com log(Y) (Exercício 1 de RLM), o β̂ lê-se em percentagem: 100 × (e^β̂ − 1) %, que é ≈ 100·β̂ % para β̂ pequenos.</p>
+
+  <div class="g2 mt2">
+    <div>
+      <h3>Dummies: cada coeficiente compara com a referência</h3>
+      <p class="small mute">Nota ~ Curso (Ficha 02/12, Grupo VI). Referência: Economia.</p>
+      <div class="db" id="dummy"></div>
+      <p class="small">Marketing vs Gestão = 19,8 − 17,5 = <strong>2,3</strong>, não 5,8. O 5,8 é Marketing vs Economia.</p>
+    </div>
+    <div>
+      <h3>Regras das dummies</h3>
+      <ul>
+        <li><strong>k categorias → k − 1 dummies.</strong> Binária → 1 dummy (0/1).</li>
+        <li>A <strong>referência</strong> é a categoria que não aparece no output; o seu valor está dentro da constante.</li>
+        <li>O R usa como referência o 1.º nível: ordem alfabética, salvo <code>factor(…, levels = …)</code> ou <code>relevel()</code>.</li>
+        <li>O nome diz a categoria: <code>SexoMasculino</code> vale 1 para homens, por isso a referência é Feminino.</li>
+        <li><strong>Ordinais</strong> entram como dummies neste curso: Satisfação Baixa (ref.), Média +4,5, Elevada +6,5.</li>
+        <li>Previsão para a categoria de referência: todas as dummies desse factor a 0.</li>
+      </ul>
+    </div>
+  </div>
+
+  <h3 class="mt2">O papel de cada variável no modelo</h3>
+  <div class="g3 mt" id="roles"></div>
+</div></section>
+
+<section id="output" class="band alt"><div class="wrap">
+  <div class="head"><div><p class="kick">Output do R</p><h2>No summary() do R estão as respostas a quase todo o Grupo 1</h2></div><span class="ref">Exercício Integrador, Aula 3 · Vendas em mil €, n = 150</span></div>
+  <div class="outg">
+    <div class="rout" id="rout">
+<div class="ln">Call:</div>
+<div class="ln"><span class="hl" data-n="1">lm(formula = Vendas ~ Experiencia + Formacao + Clientes + Sexo +</span><b class="n">1</b></div>
+<div class="ln"><span class="hl" data-n="1">    Regiao + Escolaridade, data = dados)</span></div>
+<div class="ln"> </div>
+<div class="ln">Residuals:<b class="n">2</b></div>
+<div class="ln"><span class="hl" data-n="2">     Min       1Q   Median       3Q      Max
+-29.3845  -5.3981   0.4194   6.6285  26.1830</span></div>
+<div class="ln"> </div>
+<div class="ln">Coefficients:</div>
+<table class="rt"><thead><tr><th></th><th><span class="hl" data-n="3">Estimate</span><b class="n">3</b></th><th><span class="hl" data-n="4">Std. Error</span><b class="n">4</b></th><th><span class="hl" data-n="5">t value</span><b class="n">5</b></th><th><span class="hl" data-n="6">Pr(&gt;|t|)</span><b class="n">6</b></th><th></th></tr></thead>
+<tbody>
+<tr><td>(Intercept)</td><td>27.75909</td><td>3.51548</td><td>7.896</td><td>7.33e-13</td><td>***</td></tr>
+<tr><td>Experiencia</td><td>1.24850</td><td>0.08687</td><td>14.373</td><td>&lt; 2e-16</td><td>***</td></tr>
+<tr><td>Formacao</td><td>0.11821</td><td>0.02819</td><td>4.193</td><td>4.83e-05</td><td>***</td></tr>
+<tr><td>Clientes</td><td>0.79451</td><td>0.02720</td><td>29.212</td><td>&lt; 2e-16</td><td>***</td></tr>
+<tr class="ns"><td>SexoMasculino</td><td>1.67486</td><td>1.52585</td><td>1.098</td><td>0.27422</td><td></td></tr>
+<tr><td>RegiaoCentro</td><td>3.59257</td><td>1.74460</td><td>2.059</td><td>0.04131</td><td>*</td></tr>
+<tr class="ns"><td>RegiaoSul</td><td>-0.76683</td><td>2.01489</td><td>-0.381</td><td>0.70409</td><td></td></tr>
+<tr><td>EscolaridadeLicenciatura</td><td>4.92138</td><td>1.77056</td><td>2.780</td><td>0.00619</td><td>**</td></tr>
+<tr><td>EscolaridadeMestrado</td><td>7.37253</td><td>2.20379</td><td>3.345</td><td>0.00105</td><td>**</td></tr>
+</tbody></table>
+<div class="ln">---</div>
+<div class="ln">Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1</div>
+<div class="ln"> </div>
+<div class="ln"><span class="hl" data-n="7">Residual standard error: 9.256 on 141 degrees of freedom</span><b class="n">7</b></div>
+<div class="ln"><span class="hl" data-n="8">Multiple R-squared:  0.8767,  Adjusted R-squared:  0.8697</span><b class="n">8</b></div>
+<div class="ln"><span class="hl" data-n="9">F-statistic: 125.3 on 8 and 141 DF,  p-value: &lt; 2.2e-16</span><b class="n">9</b></div>
+    </div>
+    <ol class="notes" id="notes">
+      <li data-n="1" tabindex="0"><b class="n">1</b><p><b>Fórmula</b> Y ~ X. Sexo, Região e Escolaridade são factores: entram como k − 1 dummies cada.</p></li>
+      <li data-n="2" tabindex="0"><b class="n">2</b><p><b>Resíduos</b>: mediana ≈ 0 e quartis quase simétricos (−5,4 e 6,6). O maior em valor absoluto é o mínimo: 29,38 / 9,256 ≈ 3,2 RSE. Isto ainda não é o resíduo padronizado, que também corrige o leverage: <code>max(abs(rstandard(modelo)))</code> dá 3,24, na observação 106. Potencial outlier, mas com Cook 0,05 não é influente.</p></li>
+      <li data-n="3" tabindex="0"><b class="n">3</b><p><b>Estimate = β̂.</b> Daqui sai a equação. Referências: Feminino, Norte, Secundário (as que não aparecem).</p></li>
+      <li data-n="4" tabindex="0"><b class="n">4</b><p><b>Erro-padrão de β̂</b>: a sua precisão. A multicolinearidade incha-o. IC 95 % ≈ β̂ ± 2 × SE (<code>confint</code>).</p></li>
+      <li data-n="5" tabindex="0"><b class="n">5</b><p><b>t = Estimate / Std. Error.</b> Experiência: 1,2485 / 0,08687 = 14,37.</p></li>
+      <li data-n="6" tabindex="0"><b class="n">6</b><p><b>Teste t</b>, H₀: βᵢ = 0. p ≤ 0,05 → significativa. Não o são SexoMasculino (0,274) nem RegiaoSul (0,704), a cinzento. *** &lt; 0,001 · ** &lt; 0,01 · * &lt; 0,05 · . &lt; 0,1.</p></li>
+      <li data-n="7" tabindex="0"><b class="n">7</b><p><b>RSE</b>: erro típico das previsões, nas unidades de Y (≈ 9,3 mil €). Os 141 g.l. são n − k − 1.</p></li>
+      <li data-n="8" tabindex="0"><b class="n">8</b><p><b>R² e R² ajustado</b>: 87,7 % da variabilidade das vendas é explicada pelo modelo. Em RLM lê-se o ajustado (87,0 %). A diferença pequena só mostra que a penalização pelo número de preditores pesa pouco; se as variáveis contribuem vê-se nos testes F e t.</p></li>
+      <li data-n="9" tabindex="0"><b class="n">9</b><p><b>Teste F global</b>, H₀: β₁ = … = βₖ = 0. F = 125,3 com (k; n − k − 1) = (8; 141) g.l., p &lt; 2,2e-16 → o modelo tem capacidade explicativa.</p></li>
+    </ol>
+  </div>
+  <div class="g2 mt">
+    <div class="panel">
+      <h3>Contas que o output deixa fazer</h3>
+      <ul>
+        <li><strong>k</strong> = coeficientes sem a constante = 8 (cada dummy conta).</li>
+        <li><strong>n</strong> = g.l. + k + 1 = 141 + 8 + 1 = 150.</li>
+        <li><strong>Previsão</strong> (perfil inventado, para treinar): 10 anos, 40 h de formação, 50 clientes, homem, Centro, licenciatura.<br>ŷ = 27,76 + 1,2485 × 10 + 0,11821 × 40 + 0,79451 × 50 + 1,67 + 3,59 + 4,92 ≈ <strong>94,9 mil €</strong>. Sul e Mestrado ficam a 0.</li>
+      </ul>
+    </div>
+    <div>
+      <h3>Frases prontas para este output</h3>
+      <ul>
+        <li><strong>Experiência:</strong> mantendo constantes as restantes variáveis, mais 1 ano de experiência está associado, em média, a mais 1,25 mil € de vendas anuais (p &lt; 0,001).</li>
+        <li><strong>RegiaoCentro:</strong> mantendo o resto constante, os gestores do Centro vendem, em média, mais 3,59 mil € do que os do Norte, a referência (p = 0,041).</li>
+        <li><strong>SexoMasculino:</strong> os homens vendem, em média, mais 1,67 mil € do que as mulheres, mas a diferença não é estatisticamente significativa (p = 0,274 &gt; 0,05).</li>
+      </ul>
+    </div>
+  </div>
+</div></section>
+
+<section id="qualidade" class="band"><div class="wrap">
+  <div class="head"><div><p class="kick">Qualidade do modelo</p><h2>Teste F: o modelo serve? Teste t: cada variável serve? R² ajustado: quanto explica?</h2></div><span class="ref">RL II pp. 30–41</span></div>
+  <div class="g2">
+    <div class="panel">
+      <h3>Teste F: significância global</h3>
+      <p>H₀: β₁ = β₂ = … = βₖ = 0 · H₁: algum βⱼ ≠ 0</p>
+      <p><strong>p ≤ 0,05</strong> → rejeita H₀: o modelo tem capacidade explicativa.</p>
+      <p class="small mute">Para testar um factor inteiro (todas as dummies da Região) usa-se um F parcial, <code>anova(m_sem, m_com)</code>. Extra.</p>
+    </div>
+    <div class="panel">
+      <h3>Teste t: significância individual</h3>
+      <p>H₀: βᵢ = 0 · H₁: βᵢ ≠ 0</p>
+      <p><strong>p ≤ 0,05</strong> → contributo estatisticamente significativo. <strong>p &gt; 0,05</strong> → não há evidência suficiente de associação com Y, mantendo as restantes constantes.</p>
+      <p class="small mute">F significativo e nenhum t significativo: sinal clássico de multicolinearidade.</p>
+    </div>
+  </div>
+  <div class="g2 mt2">
+    <div>
+      <h3>Decomposição da variabilidade</h3>
+      <div class="split"><div class="base" style="width:72%">SQExp 72 %</div><div class="off" style="width:28%">SQRes 28 %</div></div>
+      <p class="small mute" style="margin-bottom:12px">A barra inteira é a SQTotal. Exemplo dos slides: R² = 0,72.</p>
+      <p class="f">SQTotal = SQExp + SQRes</p>
+      <p class="small">SQTotal = Σ(yᵢ − ȳ)² · SQExp = Σ(ŷᵢ − ȳ)² · SQRes = RSS = Σ(yᵢ − ŷᵢ)²</p>
+      <p class="f">R² = <span class="frac"><span>SQExp</span><span>SQTotal</span></span> = 1 − <span class="frac"><span>SQRes</span><span>SQTotal</span></span></p>
+      <div class="say"><span class="k">Frase-modelo</span><p>"72 % da variabilidade de Y é explicada pelas variáveis independentes do modelo; os restantes 28 % devem-se a factores não incluídos, erros de medição e variabilidade aleatória."</p></div>
+    </div>
+    <div>
+      <h3>R² ajustado e RSE</h3>
+      <p class="f">R²<sub>aj</sub> = 1 − (1 − R²) · <span class="frac"><span>n − 1</span><span>n − k − 1</span></span></p>
+      <p class="small">Teste 2025: 1 − (1 − 0,943) × 299/286 = <strong>0,9404</strong>. O R² nunca desce quando se junta uma variável; o R²aj desce se ela não acrescentar mais do que o acaso. Em RLM, interpreta-se o ajustado.</p>
+      <p class="f">RSE = √<span class="frac"><span>RSS</span><span>n − k − 1</span></span></p>
+      <p class="small">Desvio-padrão dos resíduos, nas unidades de Y. Os slides lêem-no como "o modelo erra, em média, cerca de 2,5 mil €": é uma leitura aproximada, porque o RSE é um desvio-padrão (próximo do RMSE no treino), não o erro absoluto médio (MAE). Menor é melhor.</p>
+      <h3 class="mt">Um R² alto não garante</h3>
+      <ul class="small">
+        <li>que as variáveis sejam relevantes (podem ser irrelevantes e o R² sobe na mesma);</li>
+        <li>que os pressupostos se cumpram;</li>
+        <li>boas previsões em dados novos: um modelo com R² menor pode prever melhor;</li>
+        <li>causalidade.</li>
+      </ul>
+    </div>
+  </div>
+</div></section>
+
+<section id="pressupostos" class="band alt"><div class="wrap">
+  <div class="head"><div><p class="kick">Pressupostos</p><h2>Cinco pressupostos, cada um com o seu gráfico e o seu teste</h2></div><span class="ref">RL I p. 22 · RL II pp. 53–86</span></div>
+  <div class="g2" style="align-items:start">
+    <div>
+      <h3>Mesma regra p ≤ 0,05, leituras opostas</h3>
+      <div class="dgrid">
+        <div class="h">Teste</div><div class="h">p ≤ 0,05</div><div class="h">p &gt; 0,05</div>
+        <div class="h">t e F<br><span class="small mute">H₀: β = 0</span></div><div class="g">rejeita H₀: <strong>significativo</strong></div><div class="b">não rejeita: sem evidência</div>
+        <div class="h">Shapiro-Wilk, Breusch-Pagan<br><span class="small mute">H₀: pressuposto cumprido</span></div><div class="b">rejeita H₀: <strong>pressuposto violado</strong></div><div class="g">não rejeita: sem evidência de violação</div>
+      </div>
+      <p class="small" style="margin-top:10px">Nos testes de diagnóstico, H₀ é a situação boa: <strong>queres p &gt; 0,05</strong>. Mas não rejeitar H₀ não prova o pressuposto: só diz que os dados não dão evidência contra ele.</p>
+    </div>
+    <div class="panel">
+      <h3>Como escrever no exame (b III)</h3>
+      <p class="small">Para cada pressuposto: gráfico → o que se vê → teste → H₀ → valor de p → decisão → conclusão.</p>
+      <p class="small"><em>"Homocedasticidade. No gráfico dos resíduos vs valores ajustados, os pontos formam uma nuvem aleatória em torno de 0, sem funil. Breusch-Pagan: H₀: existe homocedasticidade; BP = 8,68, p = 0,797 &gt; 0,05, não se rejeita H₀: não há evidência de heterocedasticidade, pelo que se assume homocedasticidade."</em></p>
+      <p class="small mute">Teste de Fev. 2025. Com n grande, desvios ligeiros à normalidade não comprometem os testes t e F (Teorema do Limite Central).</p>
+    </div>
+  </div>
+
+  <h3 class="mt2">Que gráfico é bom e que gráfico é mau</h3>
+  <div class="g4 mt" id="resid"></div>
+
+  <h3 class="mt2">O quadro completo</h3>
+  <div class="scroll">
+  <table class="t stack">
+    <thead><tr><th>Pressuposto</th><th>Como ver</th><th>Teste (H₀)</th><th>Cumpre se</th><th>Se falhar</th><th>Corrigir</th></tr></thead>
+    <tbody>
+      <tr><td>Linearidade</td><td>Dispersão de Y com cada X; ZRESID vs ZPRED</td><td>Visual</td><td>nuvem aleatória, sem U nem S</td><td>modelo mal especificado, coeficientes enviesados</td><td>log, √, potências; termos quadráticos; modelos não lineares</td></tr>
+      <tr><td>Normalidade dos resíduos</td><td>Histograma; Normal Q-Q</td><td>Shapiro-Wilk (resíduos normais) <code>shapiro.test()</code></td><td>p &gt; 0,05; pontos sobre a recta</td><td>testes t e F e IC pouco fiáveis (n pequeno)</td><td>n maior (TLC); log; tratar outliers; métodos robustos</td></tr>
+      <tr><td>Homocedasticidade</td><td>Resíduos padronizados vs ajustados</td><td>Breusch-Pagan (variância constante) <code>bptest()</code></td><td>p &gt; 0,05; sem funil</td><td>coeficientes OK, mas erros-padrão errados: testes t inválidos</td><td>log(Y); erros-padrão robustos; reespecificar</td></tr>
+      <tr><td>Independência</td><td>Resíduos pela ordem ou no tempo</td><td>Durbin-Watson, 0 a 4 <code>dwtest()</code></td><td>DW ≈ 2</td><td>erros-padrão errados, significância sobrestimada</td><td>variáveis temporais; lags; Newey-West; modelos de séries</td></tr>
+      <tr><td>Sem multicolinearidade</td><td>Correlações entre as X</td><td>VIF, tolerância, GVIF <code>car::vif()</code></td><td>VIF &lt; 5; tol. &gt; 0,20</td><td>erros-padrão inchados, coeficientes instáveis, sinais trocados; a previsão pode manter-se boa</td><td>tirar uma das variáveis; juntá-las num índice; escolher pela teoria; n maior</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p class="small mute" style="margin-top:8px">Na RL I juntam-se mais dois requisitos: Y quantitativa e resíduos com média zero. O que se assume é que o erro ε tem média zero dado X; com constante no modelo, a média dos resíduos é zero por construção, por isso não se testa.</p>
+
+  <h3 class="mt2">Réguas dos limiares</h3>
+  <div class="thr mt" id="thr"></div>
+  <div class="g2 mt">
+    <p class="small"><strong>GVIF:</strong> para factores com mais de 2 categorias, o <code>vif()</code> dá GVIF, Df e GVIF^(1/(2·Df)). Interpreta-se só a última coluna, com os cortes 2 e 5.</p>
+    <p class="small"><strong>Durbin-Watson em dados transversais</strong> (pessoas, empresas): a ordem das linhas é arbitrária e o DW muda com ela. No Exercício Integrador deu 2,06, 2,01 ou 1,67 consoante a ordem. Só faz sentido com dados temporais, espaciais ou longitudinais.</p>
+  </div>
+</div></section>
+
+<section id="outliers" class="band"><div class="wrap">
+  <div class="head"><div><p class="kick">Outliers e influência</p><h2>Outlier não é o mesmo que influente: a influência precisa de resíduo grande e leverage alto</h2></div><span class="ref">RL II pp. 80–82</span></div>
+  <div class="g2" style="align-items:start">
+    <div class="g4" id="lev" style="grid-template-columns:repeat(2,minmax(0,1fr))"></div>
+    <div>
+      <table class="t">
+        <thead><tr><th>Indicador</th><th>O que mede</th><th>Alerta</th></tr></thead>
+        <tbody>
+          <tr><td>Resíduo padronizado</td><td>Y mal explicado pelo modelo (outlier)</td><td>fora de [−3, 3]</td></tr>
+          <tr><td>Leverage (hat value)</td><td>X numa zona extrema</td><td>&gt; 2(k + 1)/n</td></tr>
+          <tr><td>Distância de Cook</td><td>impacto nos coeficientes (influência)</td><td>&gt; 1</td></tr>
+        </tbody>
+      </table>
+      <p class="small" style="margin-top:12px">Ex.: k = 13 e n = 300 → leverage &gt; 2 × 14 / 300 ≈ 0,093 merece atenção.</p>
+      <p class="small mute">O script da Aula 3 usa o corte de Cook 4/n, mais exigente: assinala 5 observações, quando nenhuma passa de 1.</p>
+      <div class="say mt"><span class="k">Experimenta no gráfico do topo</span><p>Arrasta o ponto das 10 horas para baixo: a recta roda (leverage alto). Arrasta o das 5 horas o mesmo tanto: a recta quase não mexe.</p></div>
+    </div>
+  </div>
+</div></section>
+
+<section id="seleccao" class="band alt"><div class="wrap">
+  <div class="head"><div><p class="kick">Selecção de variáveis</p><h2>Na selecção de variáveis ganha o menor AIC, que só serve para comparar modelos</h2></div><span class="ref">RL II pp. 87–100 · Teste 2025 c)</span></div>
+  <div class="g2" style="align-items:start">
+    <div>
+      <h3>Três métodos automáticos</h3>
+      <p class="small"><strong>Forward:</strong> começa sem variáveis e junta, uma a uma, a que mais baixa o AIC.</p>
+      <div class="chips"><span class="chip e">∅</span><span class="arr">→</span><span class="chip">X₁</span><span class="arr">→</span><span class="chip">X₁ X₃</span><span class="arr">→</span><span class="chip">X₁ X₃ X₂</span><span class="arr">→ pára</span></div>
+      <p class="small"><strong>Backward:</strong> começa com todas e tira, uma a uma, a que mais baixa o AIC.</p>
+      <div class="chips"><span class="chip">X₁ X₂ X₃ X₄</span><span class="arr">→</span><span class="chip">X₁ X₂ X₃</span><span class="arr">→ pára</span></div>
+      <p class="small"><strong>Stepwise:</strong> em cada passo pode juntar ou tirar.</p>
+      <div class="chips"><span class="chip e">∅</span><span class="arr">→</span><span class="chip">X₁</span><span class="arr">→</span><span class="chip">X₁ X₂</span><span class="arr">→</span><span class="chip">X₁ X₂ X₄</span><span class="arr">→</span><span class="chip r">X₂ X₄</span></div>
+      <p class="small mute">Limitações: o forward pode deixar de fora variáveis importantes logo no início; o backward precisa de amostras grandes; o stepwise pode dar resultados instáveis entre amostras. São ferramentas de apoio, não decidem sozinhos.</p>
+    </div>
+    <div>
+      <h3>AIC = n · ln(RSS/n) + 2p</h3>
+      <p class="small">p = parâmetros estimados, <strong>com</strong> a constante. Equilibra ajuste (RSS) e complexidade (2p). Não tem leitura isolada.</p>
+      <div class="hb" id="aic"></div>
+      <p class="small mute" style="margin-top:6px">Exemplo dos slides. Barras a partir de 670: no AIC só as diferenças contam. Escolhe-se o B.</p>
+    </div>
+  </div>
+
+  <div class="g2 mt2" style="align-items:start">
+    <div>
+      <h3>Ler o step() do backward</h3>
+      <p class="small">Exercício Integrador. Começa em AIC = 676,29. Cada linha mostra o AIC <em>se</em> se tirar essa variável; <code>&lt;none&gt;</code> é ficar como está.</p>
+      <div class="hb" id="step"></div>
+      <p class="small" style="margin-top:8px">Só tirar o Sexo baixa o AIC (675,56): sai. No passo seguinte, tirar a Região já subiria para 677,89, por isso fica, apesar de RegiaoSul ter p = 0,70. Um factor entra ou sai inteiro (Df 2).</p>
+      <p class="small mute">O <code>step()</code> usa a fórmula dos slides (676,29); a função <code>AIC()</code> dá outra escala (1103,97). As diferenças entre modelos são as mesmas.</p>
+    </div>
+    <div>
+      <h3>Critérios de comparação</h3>
+      <table class="t">
+        <thead><tr><th>Critério</th><th>Melhor</th><th>Atenção</th></tr></thead>
+        <tbody>
+          <tr><td>RSS</td><td>menor</td><td>nunca sobe ao juntar variáveis: sozinho não escolhe</td></tr>
+          <tr><td>R²</td><td>maior</td><td>nunca desce: idem</td></tr>
+          <tr><td>RSE</td><td>menor</td><td>nas unidades de Y</td></tr>
+          <tr><td>R² ajustado</td><td>maior</td><td>penaliza variáveis inúteis</td></tr>
+          <tr><td>AIC</td><td>menor</td><td>o critério da docente</td></tr>
+          <tr><td>Cp de Mallows</td><td>menor</td><td>no teste 2025; na RL tende a escolher o mesmo modelo que o AIC</td></tr>
+          <tr><td>BIC</td><td>menor</td><td>no teste 2025; penaliza ln(n) por parâmetro, logo escolhe modelos mais pequenos</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="g3 mt2">
+    <div class="say"><span class="k">p &gt; 0,05 não obriga a sair</span><p>O AIC avalia o modelo como um todo. Uma variável não significativa pode ficar, por AIC, por teoria ou por pertencer a um factor.</p></div>
+    <div class="say"><span class="k">Regra de ouro</span><p>Um modelo um pouco menos ajustado, mas interpretável e alinhado com o negócio, é muitas vezes preferível ao estatisticamente óptimo.</p></div>
+    <div class="say"><span class="k">Teste 2025 c)</span><p>R²aj máximo com 8 variáveis (plano a partir de 2–4), Cp mínimo com 5, BIC mínimo com 4. Escolha defendida: <strong>4</strong> (BIC, coincidem com as significativas). Diz sempre o critério que usas e porquê.</p></div>
+  </div>
+  <p class="small mute" style="margin-top:10px">AIC só compara modelos com a mesma Y e as mesmas observações: Y e log(Y) não se comparam directamente.</p>
+</div></section>
+
+<section id="previsao" class="band"><div class="wrap">
+  <div class="head"><div><p class="kick">Previsão e validação</p><h2>Prever bem é outra coisa: o melhor ajuste no treino pode ser o pior no teste</h2></div><span class="ref">INTRO pp. 12–18 · RL II pp. 41–52</span></div>
+  <div class="g2" style="align-items:start">
+    <div>
+      <h3>Previsão com a equação</h3>
+      <p class="small">Substitui os valores; as dummies das categorias de referência ficam a 0. Ficha 02/12, Grupo VII: 25 anos, homem, Finanças.</p>
+      <p class="f">ŷ = 850 + 18 × 25 + 120 × 1 + 60 × 1 = 1480 €</p>
+      <p class="small mute">Cuidado com valores fora do intervalo observado: é extrapolar.</p>
+      <h3 class="mt">Divisão treino/teste</h3>
+      <p class="small"><strong>Dados transversais:</strong> divisão aleatória, 80/20 (ou 70/30). 200 consumidores:</p>
+      <div class="split"><div class="base" style="width:80%">Treino 160</div><div class="off" style="width:20%">Teste 40</div></div>
+      <p class="small"><strong>Dados temporais:</strong> respeita a ordem; os mais recentes vão para teste. Aleatório meteria o futuro no treino.</p>
+      <div class="split"><div class="base" style="width:80%">Meses 1–80 → treino</div><div class="off" style="width:20%">81–100</div></div>
+      <p class="small mute">A divisão faz-se antes de estimar e seleccionar. O teste não toca na construção do modelo.</p>
+    </div>
+    <div>
+      <h3>Medir o erro no teste (m observações)</h3>
+      <p class="f">MAE = <span class="frac"><span>1</span><span>m</span></span> Σ |yᵢ − ŷᵢ|</p>
+      <p class="f">RMSE = √( <span class="frac"><span>1</span><span>m</span></span> Σ (yᵢ − ŷᵢ)² )</p>
+      <p class="small">Ambos nas unidades de Y, menor é melhor. O RMSE penaliza mais os erros grandes (RMSE ≥ MAE). Exercício Integrador, modelo completo: MAE ≈ 7,0 e RMSE ≈ 9,3 mil € no teste, contra RMSE ≈ 9,0 no treino. O backward, seleccionado só com o treino, dá quase o mesmo no teste (MAE ≈ 6,9; RMSE ≈ 9,3). Erros parecidos: não há overfitting.</p>
+      <h3 class="mt">Sobreajustamento à vista</h3>
+      <div class="hb" id="ovf"></div>
+      <p class="small" style="margin-top:6px">RMSE no treino e no teste. O B ajusta melhor o treino e prevê pior: <strong>overfitting</strong>. Prefere-se o A.</p>
+    </div>
+  </div>
+
+  <h3 class="mt2">Procedimento recomendado</h3>
+  <div class="steps mt">
+    <div>Dividir em treino e teste</div>
+    <div>Estimar e seleccionar só com o treino</div>
+    <div>Avaliar no teste (MAE, RMSE)</div>
+    <div>Escolher o modelo final</div>
+    <div class="last">Para prever o futuro, reestimar com todos os dados</div>
+  </div>
+
+  <div class="g3 mt2">
+    <div>
+      <h3>Validação cruzada k-fold</h3>
+      <div class="kf" id="kf"></div>
+      <p class="small" style="margin-top:8px">Cada fold valida uma vez e treina k − 1 vezes; o resultado é a média. k = 5 ou 10. Mais estável do que uma só divisão.</p>
+    </div>
+    <div>
+      <h3>Under e overfitting</h3>
+      <p class="small"><strong>Underfitting:</strong> modelo simples demais, não capta a estrutura.</p>
+      <p class="small"><strong>Overfitting:</strong> R² alto e erro baixo no treino, erro alto no teste. Causas: variáveis a mais ou irrelevantes, modelo complexo demais.</p>
+      <p class="small"><strong>Explicar vs prever:</strong> para explicar, interessam coeficientes, testes e pressupostos; para prever, o erro em dados novos. O treino/teste não é um pressuposto, é validação.</p>
+    </div>
+    <div>
+      <h3>Regularização</h3>
+      <p class="small">Erro total = erro de ajustamento + penalização dos coeficientes.</p>
+      <p class="small"><strong>Ridge:</strong> encolhe os coeficientes para perto de 0; boa com multicolinearidade.<br><strong>Lasso:</strong> pode pô-los a 0, logo selecciona variáveis.<br><strong>Elastic Net:</strong> combina as duas; útil com muitas variáveis correlacionadas.</p>
+    </div>
+  </div>
+</div></section>
+
+<section id="armadilhas" class="band alt"><div class="wrap">
+  <div class="head"><div><p class="kick">Armadilhas</p><h2>Frases que parecem certas e caem nas fichas como falsas</h2></div><span class="ref">Fichas de 02/12, 09/12 e 16/12</span></div>
+  <div class="traps" id="traps"></div>
+</div></section>
+
+<section id="codigo" class="band"><div class="wrap">
+  <div class="head"><div><p class="kick">Código R</p><h2>O R de que precisas, pela ordem em que o usas</h2></div><span class="ref">script_RLM_vf.R (Aula 3)</span></div>
+  <div class="codebox">
+    <button type="button" id="bcopy">Copiar</button>
+<pre id="rcode"><span class="c"># ── A. Inferência: explicar Vendas com todos os dados ──</span>
+<span class="c"># Factores e categoria de referência (1.º nível = referência)</span>
+dados$Regiao &lt;- factor(dados$Regiao, levels = c("Norte", "Centro", "Sul"))
+dados$Regiao &lt;- relevel(dados$Regiao, ref = "Norte")   <span class="c"># alternativa: muda só a referência</span>
+
+<span class="c"># Análise preliminar</span>
+cor(dados[, c("Vendas", "Experiencia", "Formacao", "Clientes")])
+boxplot(Vendas ~ Regiao, data = dados)
+
+<span class="c"># Modelo</span>
+modelo &lt;- lm(Vendas ~ Experiencia + Formacao + Clientes + Sexo + Regiao + Escolaridade, data = dados)
+summary(modelo)                       <span class="c"># β̂, testes t, R², R²aj, RSE, teste F</span>
+confint(modelo)                       <span class="c"># IC 95 % dos coeficientes</span>
+
+<span class="c"># Pressupostos</span>
+zresid &lt;- rstandard(modelo); zpred &lt;- scale(fitted(modelo))
+plot(zpred, zresid); abline(h = 0)    <span class="c"># linearidade e homocedasticidade</span>
+qqnorm(zresid); qqline(zresid)        <span class="c"># normalidade</span>
+shapiro.test(zresid)                  <span class="c"># H0: resíduos normais</span>
+library(lmtest)
+bptest(modelo)                        <span class="c"># H0: homocedasticidade</span>
+dwtest(modelo)                        <span class="c"># DW ≈ 2; só com ordem temporal ou espacial</span>
+library(car)
+vif(modelo)                           <span class="c"># VIF, ou GVIF^(1/(2*Df)) nos factores</span>
+cooks.distance(modelo); hatvalues(modelo)
+
+<span class="c"># Selecção para a leitura do modelo</span>
+modelo_backward &lt;- step(modelo, direction = "backward")
+AIC(modelo, modelo_backward)
+
+<span class="c"># ── B. Previsão: fluxo à parte, dividir primeiro ──</span>
+<span class="c"># selecciona-se só com o treino; o teste só mede o erro</span>
+set.seed(123)
+i &lt;- sample(nrow(dados), floor(0.8 * nrow(dados)))
+treino &lt;- dados[i, ]; teste &lt;- dados[-i, ]
+m_treino &lt;- lm(formula(modelo), data = treino)
+m_back_treino &lt;- step(m_treino, direction = "backward", trace = 0)
+prev &lt;- predict(m_back_treino, newdata = teste)
+mean(abs(teste$Vendas - prev))        <span class="c"># MAE</span>
+sqrt(mean((teste$Vendas - prev)^2))   <span class="c"># RMSE</span>
+modelo_final &lt;- lm(formula(m_back_treino), data = dados)  <span class="c"># reestimar com todos</span></pre>
+  </div>
+</div></section>
+</main>
+
+<footer><div class="wrap">
+  <div style="max-width:75ch">
+    <h3>Fontes</h3>
+    <p>Slides da cadeira (ESCE/UNIPS, 2026/27): Introdução à Aprendizagem Supervisionada, Regressão Linear Parte I e Parte II (versão 2.2, 105 pp.; as páginas citadas são dessa versão). Fichas de 02/12, 09/12 e 16/12/2026, Exercício 1 de RLM, Exercício Integrador e Teste Final de Fev. 2025, e respectivas resoluções.</p>
+  </div>
+</div></footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const fmt=(v,d=2)=>(Math.round(v*10**d)/10**d).toLocaleString('pt-PT',{minimumFractionDigits:d,maximumFractionDigits:d});
+
+/* ---------- exam bars ---------- */
+const EX=[['a)','Análise preliminar: dispersão, r e boxplots',1,'correlacao'],['b) I','R² ajustado',1,'qualidade'],['b) II','VIF e multicolinearidade',1,'pressupostos'],['b) III','Análise dos resíduos e pressupostos',1.5,'pressupostos'],['b) IV','Testes t: que variáveis são significativas',1.5,'output'],['b) V','Interpretar coeficientes, com dummies',1.5,'coeficientes'],['b) VI','Previsão com a equação',1,'previsao'],['c)','Selecção forward: R²aj, Cp e BIC',1.5,'seleccao']];
+$('exam').innerHTML=EX.map(([q,l,v,h])=>`<a href="#${h}"><span class="q">${q}</span><span><span class="lab">${l}</span><span class="bar" style="display:block;width:${v/1.5*100}%"></span></span><span class="v">${fmt(v,1)}</span></a>`).join('');
+
+/* ---------- random helpers ---------- */
+let seed=11;
+const R=()=>{seed=(seed*16807)%2147483647;return seed/2147483647};
+const N=()=>{let u=0;while(!u)u=R();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*R())};
+const erfinv=x=>{const a=0.147,l=Math.log(1-x*x),t=2/(Math.PI*a)+l/2;return Math.sign(x)*Math.sqrt(Math.sqrt(t*t-l/a)-t)};
+const qn=p=>Math.SQRT2*erfinv(2*p-1);
+const fit=P=>{const n=P.length;let mx=0,my=0;for(const p of P){mx+=p[0];my+=p[1]}mx/=n;my/=n;let sxy=0,sxx=0,syy=0;for(const p of P){sxy+=(p[0]-mx)*(p[1]-my);sxx+=(p[0]-mx)**2;syy+=(p[1]-my)**2}const b1=sxx?sxy/sxx:0;return{b0:my-b1*mx,b1,mx,my,sxx,syy,sxy,r:(sxx&&syy)?sxy/Math.sqrt(sxx*syy):0}};
+
+/* thumbnail scatter: o={zero,lines:[[b0,b1,cls]],diag,hi:index,xr,yr} */
+function thumb(P,o={}){
+  const W=160,H=112,m=10;
+  const xs=P.map(p=>p[0]),ys=P.map(p=>p[1]);
+  let [x0,x1]=o.xr||[Math.min(...xs),Math.max(...xs)],[y0,y1]=o.yr||[Math.min(...ys),Math.max(...ys)];
+  const px=(x1-x0)*.06||1,py=(y1-y0)*.08||1;x0-=px;x1+=px;y0-=py;y1+=py;
+  const X=x=>m+(x-x0)/(x1-x0)*(W-2*m),Y=y=>H-m-(y-y0)/(y1-y0)*(H-2*m);
+  let s=`<svg viewBox="0 0 ${W} ${H}" aria-hidden="true">`;
+  s+=`<line x1="${m}" y1="${H-m}" x2="${W-m}" y2="${H-m}" stroke="currentColor" stroke-opacity=".35"/><line x1="${m}" y1="${m}" x2="${m}" y2="${H-m}" stroke="currentColor" stroke-opacity=".35"/>`;
+  if(o.zero)s+=`<line x1="${m}" y1="${Y(0)}" x2="${W-m}" y2="${Y(0)}" stroke="var(--slate)" stroke-dasharray="4 3" stroke-width="1.4"/>`;
+  if(o.diag){const a=Math.max(x0,y0),b=Math.min(x1,y1);s+=`<line x1="${X(a)}" y1="${Y(a)}" x2="${X(b)}" y2="${Y(b)}" stroke="var(--slate)" stroke-width="1.6"/>`}
+  for(const [b0,b1,c] of (o.lines||[]))s+=`<line x1="${X(x0)}" y1="${Y(b0+b1*x0)}" x2="${X(x1)}" y2="${Y(b0+b1*x1)}" stroke="${c=='r'?'var(--red)':'var(--slate)'}" stroke-width="2" ${c=='d'?'stroke-dasharray="5 4"':''}/>`;
+  P.forEach((p,i)=>{if(i!==o.hi)s+=`<circle cx="${X(p[0]).toFixed(1)}" cy="${Y(p[1]).toFixed(1)}" r="2.6" fill="currentColor" fill-opacity=".75"/>`});
+  if(o.hi!=null){const p=P[o.hi];s+=`<circle cx="${X(p[0])}" cy="${Y(p[1])}" r="5.5" fill="var(--red)" stroke="var(--bg)" stroke-width="1.5"/>`}
+  return s+'</svg>';
+}
+const fig=(svg,cap)=>`<figure>${svg}<figcaption>${cap}</figcaption></figure>`;
+
+/* ---------- correlation thumbs ---------- */
+{
+  const U=()=>R();
+  const A=[],B=[],C=[],D=[];
+  for(let i=0;i<40;i++){const x=U();A.push([x,x+.06*N()]);const z=U();B.push([z,-z+.06*N()]);C.push([U(),U()]);const w=-1+2*i/39;D.push([w,w*w+.015*N()])}
+  const r=P=>fmt(fit(P).r,2);
+  $('corr').innerHTML=[
+    fig(thumb(A),`<b>r = ${r(A)}</b> · associação linear positiva forte`),
+    fig(thumb(B),`<b>r = ${r(B)}</b> · associação linear negativa forte`),
+    fig(thumb(C),`<b>r = ${r(C)}</b> · sem associação linear`),
+    fig(thumb(D),`<b>r = ${r(D)}</b> · <span class="pill bad">o r falha</span>relação quase perfeita, mas não linear`)
+  ].join('');
+}
+
+/* ---------- |r| scale ---------- */
+function scales(el,list){
+  $(el).innerHTML=list.map(s=>{const span=s.max-s.min;let prev=s.min;
+    const zs=s.z.map(([to,c,t])=>{const w=(to-prev)/span*100;prev=to;return`<div class="z z${c}" style="width:${w}%"><i></i><small>${t}</small></div>`}).join('');
+    return`<div class="row"><div class="nm">${s.n}${s.d?`<span>${s.d}</span>`:''}</div><div class="zs">${zs}</div></div>`}).join('');
+}
+scales('rscale',[{n:'|r|',min:0,max:1,z:[[.3,'p1','< 0,3 fraca'],[.7,'p2','0,3 a 0,7 moderada'],[1,'p3','> 0,7 forte']]}]);
+
+/* ---------- dummy bars ---------- */
+{
+  const rows=[['Economia',14,0],['Gestão',14,3.5],['Marketing',14,5.8]];
+  $('dummy').innerHTML=rows.map(([n,b,o],i)=>`<div class="row"><span>${n}${i?'':' <span class="mute">(ref.)</span>'}</span><div style="display:flex"><div class="trk" style="width:${(b+o)/20*85}%"><div class="base" style="width:${b/(b+o)*100}%">${i?'':'β̂₀ = '+fmt(b,1)}</div>${o?`<div class="off" style="width:${o/(b+o)*100}%">+${fmt(o,1)}</div>`:''}</div><span class="tot">${fmt(b+o,1)}</span></div></div>`).join('')+`<p class="small mute" style="margin:4px 0 0">Azul: a constante, igual para todos. Vermelho: o coeficiente da dummy. Escala 0–20.</p>`;
+}
+
+/* ---------- role diagrams ---------- */
+{
+  const node=(x,y,t,m)=>{const w=t.length*8.2+18;return`<rect class="nd${m?' m':''}" x="${x-w/2}" y="${y-15}" width="${w}" height="30" rx="4"/><text x="${x}" y="${y+5}" text-anchor="middle">${t}</text>`};
+  const ar=(x1,y1,x2,y2,c='')=>`<line class="${c}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" marker-end="url(#${c.includes('rd')?'ahr':'ah'})"/>`;
+  const sv=b=>`<svg viewBox="0 0 300 112" aria-hidden="true">${b}</svg>`;
+  const R5=[
+    ['Controlo','Entra no modelo para isolar o efeito em estudo: o β̂ da Formação lê-se com a Experiência constante.',sv(ar(106,32,206,52)+ar(120,80,206,60)+node(62,28,'Formação')+node(62,84,'Experiência',1)+node(250,56,'Salário'))],
+    ['Confundidora','Afecta X e Y ao mesmo tempo. Se ficar de fora, o β̂ de X fica enviesado: atribui-se à Formação o que é da Experiência.',sv(ar(128,38,86,72,'rd')+ar(172,38,220,72,'rd')+ar(106,88,206,88,'ds')+node(150,22,'Experiência',1)+node(62,88,'Formação')+node(246,88,'Salário'))],
+    ['Moderadora','Muda a intensidade ou o sentido do efeito de X em Y: diz <em>quando</em> o efeito muda. Modela-se com uma interacção.',sv(ar(106,84,206,84)+ar(156,40,156,80,'rd')+node(62,84,'Formação')+node(156,24,'Experiência',1)+node(246,84,'Salário'))],
+    ['Interacção','É a variável que se cria: o produto X₁ × X₂. β₃ significativo → evidência de moderação.',sv(ar(106,32,134,48)+ar(116,80,134,64)+ar(198,56,216,56)+node(60,26,'Formação')+node(60,86,'Experiência')+node(166,56,'F × E',1)+node(256,56,'Salário'))],
+    ['Mediadora','Explica <em>como</em> ou <em>porquê</em> X influencia Y: parte do efeito passa pela variável do meio.',sv(ar(84,70,118,40,'rd')+ar(182,40,216,70,'rd')+ar(98,88,194,88,'ds')+node(54,84,'Formação')+node(150,24,'Competências',1)+node(246,84,'Desempenho'))]
+  ];
+  $('roles').innerHTML=R5.map(([t,d,s])=>`<div class="role">${s}<h3>${t}</h3><p class="small">${d}</p></div>`).join('');
+}
+
+/* ---------- residual gallery ---------- */
+{
+  const n=70,xs=[...Array(n)].map((_,i)=>-2+4*i/(n-1));
+  const ok=xs.map(x=>[x,N()]),U=xs.map(x=>[x,1.1*(x*x-1.33)+.45*N()]),S=xs.map(x=>[x,1.35*Math.sin(1.55*x)+.4*N()]),F=xs.map(x=>[x,N()*(.12+.42*(x+2))]);
+  const qq=g=>{const v=[...Array(60)].map(g).sort((a,b)=>a-b);const m=v.reduce((a,b)=>a+b,0)/v.length,sd=Math.sqrt(v.reduce((a,b)=>a+(b-m)**2,0)/(v.length-1));return v.map((y,i)=>[qn((i+.5)/v.length),(y-m)/sd])};
+  const Q1=qq(N),Q2=qq(()=>Math.exp(.9*N()));
+  const o1=[...Array(60)].map((_,i)=>[i,N()]);let e=0;const o2=[...Array(60)].map((_,i)=>[i,e=.88*e+.5*N()]);
+  const z={zero:true};
+  $('resid').innerHTML=[
+    fig(thumb(ok,z),`<span class="pill ok">OK</span><b>Nuvem aleatória</b> · ZRESID vs ZPRED: linearidade e homocedasticidade OK`),
+    fig(thumb(U,z),`<span class="pill bad">Problema</span><b>Padrão em U</b> · relação não linear`),
+    fig(thumb(S,z),`<span class="pill bad">Problema</span><b>Padrão em S</b> · relação não linear`),
+    fig(thumb(F,z),`<span class="pill bad">Problema</span><b>Funil</b> · heterocedasticidade: a variância cresce`),
+    fig(thumb(Q1,{diag:true}),`<span class="pill ok">OK</span><b>Q-Q sobre a recta</b> · resíduos aproximadamente normais`),
+    fig(thumb(Q2,{diag:true}),`<span class="pill bad">Problema</span><b>Q-Q curvo nas pontas</b> · assimetria, não normal`),
+    fig(thumb(o1,z),`<span class="pill ok">OK</span><b>Resíduos pela ordem sem padrão</b> · independência, DW ≈ 2`),
+    fig(thumb(o2,z),`<span class="pill bad">Problema</span><b>Ondas seguidas</b> · autocorrelação positiva, DW &lt; 2`)
+  ].join('');
+}
+
+/* ---------- thresholds ---------- */
+scales('thr',[
+  {n:'VIF',d:'quanto a variância de β̂ incha',min:1,max:15,z:[[5,'ok','< 5 sem problemas'],[10,'warn','5 a 10 atenção'],[15,'bad','> 10 problema sério']]},
+  {n:'Tolerância = 1/VIF',d:'parte de X não explicada pelas outras',min:0,max:.5,z:[[.1,'bad','< 0,10 sério'],[.2,'warn','0,10 a 0,20 possível'],[.5,'ok','> 0,20 sem problemas']]},
+  {n:'GVIF^(1/(2·Df))',d:'factores com mais de 2 categorias',min:1,max:6,z:[[2,'ok','< 2 sem problema'],[5,'warn','2 a 5 possível'],[6,'bad','≥ 5 importante']]},
+  {n:'Durbin-Watson',d:'0 a 4; cortes 1,5 e 2,5 indicativos',min:0,max:4,z:[[1.5,'bad','bem abaixo de 2: autocorrelação positiva'],[2.5,'ok','≈ 2: independentes'],[4,'bad','bem acima de 2: negativa']]},
+  {n:'|Resíduo padronizado|',d:'rstandard()',min:0,max:4.5,z:[[3,'ok','≤ 3 normal'],[4.5,'bad','> 3 potencial outlier']]},
+  {n:'Distância de Cook',d:'cooks.distance()',min:0,max:1.6,z:[[1,'ok','≤ 1'],[1.6,'bad','> 1 influente']]}
+]);
+
+/* ---------- leverage 2x2 ---------- */
+{
+  const base=[...Array(14)].map((_,i)=>{const x=.6+4.2*i/13;return[x,1+.8*x+.35*N()]});
+  const cases=[[2.7,1+.8*2.7+.15,'<b>Resíduo baixo, leverage baixo</b> · normal'],[2.7,1+.8*2.7+3,'<b>Resíduo alto, leverage baixo</b> · outlier, pouco influente'],[9,1+.8*9+.1,'<b>Leverage alto, resíduo baixo</b> · extremo em X, segue a tendência'],[9,1+.8*9-5.2,'<span class="pill bad">Influente</span><b>Leverage alto, resíduo alto</b> · puxa a recta']];
+  const f0=fit(base);
+  $('lev').innerHTML=cases.map(([x,y,c])=>{const P=[...base,[x,y]],f=fit(P);return fig(thumb(P,{hi:P.length-1,xr:[0,9.4],yr:[0,9],lines:[[f0.b0,f0.b1,'d'],[f.b0,f.b1,'r']]}),c)}).join('')+`<p class="small mute" style="grid-column:1/-1;margin:0">Tracejado azul: recta sem o ponto vermelho. Vermelho: recta com ele.</p>`;
+}
+
+/* ---------- AIC bars ---------- */
+const hbar=(el,rows,max,min=0)=>{$(el).innerHTML=rows.map(([l,v,c,t])=>`<div class="row"><span>${l}</span><div class="tr"><div class="b" style="width:${Math.max(1,(v-min)/(max-min)*80)}%;background:${c}"></div><span class="vv">${t??fmt(v,1)}</span></div></div>`).join('')};
+hbar('aic',[['A · 8 var.',675.6,'var(--okz)'],['B · 6 var.',672.3,'var(--red)'],['C · 4 var.',678.5,'var(--okz)']],680,670);
+{
+  const base=676.29,S=[['− Sexo',675.56],['<none>',676.29],['− Regiao',678.56],['− Escolaridade',685.58],['− Formacao',691.92],['− Experiencia',809.62],['− Clientes',967.28]];
+  $('step').innerHTML=S.map(([l,v])=>{const d=v-base,w=Math.min(80,Math.sqrt(Math.abs(d))/Math.sqrt(291)*80);return`<div class="row"><span>${l.replace('<','&lt;').replace('>','&gt;')}</span><div class="tr"><div class="b" style="width:${Math.max(.8,w)}%;background:${d<0?'var(--red)':'var(--okz)'}"></div><span class="vv">${fmt(v,2)} <span class="mute" style="font-weight:400">(${d<0?'−':'+'}${fmt(Math.abs(d),2)})</span></span></div></div>`}).join('')+`<p class="small mute" style="margin:2px 0 0">Barras: distância ao AIC actual, em escala de raiz quadrada para caberem Experiência e Clientes.</p>`;
+}
+
+/* ---------- overfitting & k-fold ---------- */
+hbar('ovf',[['A · treino',8,'var(--okz)','8,0'],['A · teste',9.2,'var(--slate)','9,2'],['B · treino',4.5,'var(--warnz)','4,5'],['B · teste',15,'var(--red)','15,0']],16);
+$('kf').innerHTML=[0,1,2,3,4].map(r=>`<div class="row"><span>Iter. ${r+1}</span>${[0,1,2,3,4].map(c=>`<i class="${c==r?'v':''}"></i>`).join('')}</div>`).join('')+`<div class="row"><span></span><span class="mute" style="grid-column:2/-1">vermelho: validação · azul: treino</span></div>`;
+
+/* ---------- traps ---------- */
+const T=[
+ ['r = 0 quer dizer que não há relação entre X e Y.','Só não há relação linear. Pode haver uma relação não linear perfeita.'],
+ ['R² = 0,64, logo r = 0,64.','r = ±√0,64 = ±0,80, com o sinal do declive (só na regressão simples).'],
+ ['O R² mede a proporção da variabilidade das X explicada por Y.','Ao contrário: da variável dependente Y, explicada pelas independentes.'],
+ ['Um R² elevado garante que os pressupostos se cumprem.','Os pressupostos verificam-se com os gráficos de resíduos e os testes próprios.'],
+ ['Um coeficiente significativo prova que X causa Y.','Mostra uma associação. A causalidade exige teoria, ordem temporal e, idealmente, evidência experimental.'],
+ ['O teste F avalia a significância de cada variável.','O F é global. Cada variável avalia-se com o seu teste t.'],
+ ['Uma variável com p > 0,05 tem de sair do modelo.','Pode ficar: o AIC avalia o modelo todo, e há a teoria e os factores.'],
+ ['O forward começa com todas as variáveis.','Começa vazio. Quem começa com todas é o backward.'],
+ ['Quantas mais variáveis, melhor o modelo.','O melhor equilibra ajuste e simplicidade (parcimónia, AIC).'],
+ ['A multicolinearidade estraga sobretudo as previsões.','Estraga a interpretação (erros-padrão, sinais). A previsão pode manter-se boa.'],
+ ['A heterocedasticidade enviesa os coeficientes.','Os β̂ continuam válidos; os erros-padrão e os testes t é que ficam errados.'],
+ ['Padrão em funil nos resíduos indica homocedasticidade.','Indica heterocedasticidade.'],
+ ['Breusch-Pagan com p = 0,03: a variância é constante.','p ≤ 0,05 rejeita H₀ (homocedasticidade): há heterocedasticidade.'],
+ ['Uma observação com resíduo grande é influente.','Só se também tiver leverage alto. Mede-se com a distância de Cook.'],
+ ['O coeficiente de Marketing (5,8) é a diferença entre Marketing e Gestão.','É a diferença face à categoria de referência (Economia).'],
+ ['Se uma X tem r ≈ 0 com Y, não pode ser significativa no modelo múltiplo.','Pode: o r é marginal, o β̂ é parcial (Formação no Exercício Integrador).'],
+ ['O VIF diz se a variável é importante.','Diz só se o seu efeito se distingue do das outras X.'],
+ ['O melhor ajuste ao treino é o melhor modelo para prever.','Compara-se no teste. Treino bom e teste mau é overfitting.']
+];
+$('traps').innerHTML=T.map(([a,b])=>`<div class="trap"><p class="no"><span class="pill bad">Falso</span>${a}</p><p class="yes">${b}</p></div>`).join('');
+
+/* ---------- R output highlight ---------- */
+{
+  const set=(n,on)=>document.querySelectorAll(`#rout [data-n="${n}"]`).forEach(e=>e.classList.toggle('on',on));
+  for(const li of document.querySelectorAll('#notes li')){const n=li.dataset.n;
+    li.addEventListener('mouseenter',()=>set(n,true));li.addEventListener('mouseleave',()=>set(n,false));
+    li.addEventListener('focus',()=>set(n,true));li.addEventListener('blur',()=>set(n,false));}
+}
+
+/* ---------- copy ---------- */
+$('bcopy').addEventListener('click',async()=>{const b=$('bcopy');try{await navigator.clipboard.writeText($('rcode').textContent);b.textContent='Copiado'}catch(e){const r=document.createRange();r.selectNodeContents($('rcode'));const s=getSelection();s.removeAllRanges();s.addRange(r);b.textContent='Seleccionado: Ctrl+C'}setTimeout(()=>b.textContent='Copiar',2200)});
+
+/* ---------- secção actual na navegação ---------- */
+{
+  const links=[...document.querySelectorAll('nav.toc a')],sc=document.querySelector('nav.toc .scroll');
+  const io=new IntersectionObserver(es=>{for(const e of es){if(!e.isIntersecting)continue;const id='#'+e.target.id;let cur=null;
+    for(const a of links){const on=a.getAttribute('href')===id;a.classList.toggle('cur',on);if(on)cur=a}
+    if(cur&&sc.scrollWidth>sc.clientWidth){const r=cur.getBoundingClientRect(),q=sc.getBoundingClientRect();sc.scrollBy({left:r.left-q.left-(q.width-r.width)/2,behavior:'smooth'})}}},{rootMargin:'-40% 0px -55% 0px'});
+  document.querySelectorAll('main section, header.top').forEach(s=>io.observe(s));
+}
+
+/* ---------- interactive least squares ---------- */
+const D0=[[1,8],[2,9],[3,11],[4,12],[5,13],[6,15],[7,16],[8,17],[9,19],[10,20]];
+let st={pts:D0.map(p=>p.slice()),lock:true,b0:0,b1:0,sq:false};
+const svg=$('ols'),XM=11,YM=22,M={l:40,r:12,t:12,b:40};
+let drag=null,W=600,H=340;
+const sx=x=>M.l+x/XM*(W-M.l-M.r),sy=y=>H-M.b-y/YM*(H-M.t-M.b);
+function draw(){
+  W=svg.clientWidth||600;H=Math.round(Math.min(400,Math.max(280,W*.6)));
+  svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.style.height=H+'px';
+  const f=fit(st.pts);if(st.lock){st.b0=f.b0;st.b1=f.b1}
+  const {b0,b1}=st,ky=(H-M.t-M.b)/YM;
+  const pw=W-M.l-M.r,ph=H-M.t-M.b;
+  let s=`<defs><clipPath id="pc"><rect x="${M.l}" y="${M.t}" width="${pw}" height="${ph}"/></clipPath></defs><rect x="${M.l}" y="${M.t}" width="${pw}" height="${ph}" rx="3" fill="var(--panel)"/>`;
+  for(let y=0;y<=20;y+=5)s+=`<line x1="${M.l}" x2="${W-M.r}" y1="${sy(y)}" y2="${sy(y)}" stroke="var(--bg)" stroke-width="1.5"/><text x="${M.l-8}" y="${sy(y)+4}" text-anchor="end">${y}</text>`;
+  for(let x=0;x<=10;x+=2)s+=`<line x1="${sx(x)}" x2="${sx(x)}" y1="${M.t}" y2="${H-M.b}" stroke="var(--bg)" stroke-width="1.5"/><text x="${sx(x)}" y="${H-M.b+18}" text-anchor="middle">${x}</text>`;
+  s+=`<text x="${M.l+pw/2}" y="${H-6}" text-anchor="middle">Horas de estudo por semana</text><text x="${M.l+10}" y="${M.t+20}">Nota final</text>`;
+  s+=`<g clip-path="url(#pc)">`;
+  let sse=0;
+  for(const [x,y] of st.pts){const yh=b0+b1*x,e=y-yh;sse+=e*e;
+    if(st.sq){const side=Math.abs(e)*ky,left=sx(x)+side+4>W-M.r;s+=`<rect x="${left?sx(x)-side:sx(x)}" y="${Math.min(sy(y),sy(yh))}" width="${side}" height="${side}" fill="var(--red)" fill-opacity=".14" stroke="var(--red)" stroke-opacity=".6"/>`}
+    s+=`<line x1="${sx(x)}" x2="${sx(x)}" y1="${sy(y)}" y2="${sy(yh)}" stroke="var(--red)" stroke-width="2.2" stroke-linecap="round"/>`;}
+  if(!st.lock)s+=`<line x1="${sx(0)}" y1="${sy(f.b0)}" x2="${sx(XM)}" y2="${sy(f.b0+f.b1*XM)}" stroke="var(--slate)" stroke-width="2" stroke-dasharray="6 5"/>`;
+  s+=`<line x1="${sx(0)}" y1="${sy(b0)}" x2="${sx(XM)}" y2="${sy(b0+b1*XM)}" stroke="${st.lock?'var(--slate)':'var(--ink)'}" stroke-width="3" stroke-linecap="round"/>`;
+  s+=`</g>`;
+  const ly=Math.min(H-M.b-8,Math.max(M.t+22,sy(b0+b1*XM)+(b1>=0?22:-10)));
+  s+=`<text class="yl" x="${W-M.r-10}" y="${ly}" text-anchor="end" style="fill:${st.lock?'var(--slate)':'var(--ink)'}">ŷ</text>`;
+  st.pts.forEach(([x,y],i)=>{s+=`<circle cx="${sx(x)}" cy="${sy(y)}" r="6.5" fill="var(--ink)" stroke="var(--panel)" stroke-width="2"/><circle class="hit" data-i="${i}" cx="${sx(x)}" cy="${sy(y)}" r="16" tabindex="0" role="button" aria-label="Ponto ${i+1}: ${fmt(x,1)} horas, nota ${fmt(y,1)}. Setas para mover."/>`});
+  const fi=document.activeElement?.closest?.('#ols .hit')?.dataset.i;
+  svg.innerHTML=s;
+  if(fi!=null)svg.querySelector(`.hit[data-i="${fi}"]`)?.focus();
+  const sqmin=f.syy-f.sxy*f.sxy/(f.sxx||1);
+  $('s0').value=b0;$('s1').value=b1;$('o0').textContent=fmt(b0);$('o1').textContent=fmt(b1);
+  $('req').textContent=`ŷ = ${fmt(b0)} ${b1<0?'−':'+'} ${fmt(Math.abs(b1))}·X`;
+  $('rst').textContent=st.lock?'Recta de mínimos quadrados':'A tua recta (tracejado: MQ)';
+  $('rsq').textContent=fmt(sse,2);
+  $('rsm').textContent=st.lock?'Σe² mínimo (SQRes)':`Σe² desta recta · mínimo ${fmt(sqmin,2)}`;
+  const r2=f.syy?1-sqmin/f.syy:0;
+  $('rr2').textContent=fmt(r2,3);$('rr').textContent=fmt(f.r,3);
+  const pe=Math.max(0,Math.min(100,r2*100));
+  $('dec').innerHTML=`<div class="base" style="width:${pe}%">${pe>14?'SQExp '+fmt(pe,1)+' %':''}</div><div class="off" style="width:${100-pe}%;min-width:${100-pe>0?'2px':'0'}">${100-pe>12?'SQRes '+fmt(100-pe,1)+' %':''}</div>`;
+  $('csq').checked=st.sq;
+}
+function toData(e){const b=svg.getBoundingClientRect(),k=W/b.width;const x=((e.clientX-b.left)*k-M.l)/(W-M.l-M.r)*XM,y=(H-M.b-(e.clientY-b.top)*k)/(H-M.t-M.b)*YM;return[Math.min(XM,Math.max(0,x)),Math.min(YM,Math.max(0,y))]}
+svg.addEventListener('pointerdown',e=>{const h=e.target.closest('.hit');if(!h)return;drag=+h.dataset.i;svg.setPointerCapture(e.pointerId);e.preventDefault()});
+svg.addEventListener('pointermove',e=>{if(drag==null)return;st.pts[drag]=toData(e);draw()});
+const end=()=>{drag=null};svg.addEventListener('pointerup',end);svg.addEventListener('pointercancel',end);
+svg.addEventListener('keydown',e=>{const h=e.target.closest('.hit');if(!h)return;const k={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,1],ArrowDown:[0,-1]}[e.key];if(!k)return;e.preventDefault();
+  const i=+h.dataset.i,f=e.shiftKey?4:1,[x,y]=st.pts[i];st.pts[i]=[Math.min(XM,Math.max(0,x+k[0]*.25*f)),Math.min(YM,Math.max(0,y+k[1]*.5*f))];draw()});
+$('s0').addEventListener('input',e=>{st.lock=false;st.b0=+e.target.value;draw()});
+$('s1').addEventListener('input',e=>{st.lock=false;st.b1=+e.target.value;draw()});
+$('bmq').addEventListener('click',()=>{st.lock=true;draw()});
+$('brs').addEventListener('click',()=>{st.pts=D0.map(p=>p.slice());st.lock=true;draw()});
+$('csq').addEventListener('change',e=>{st.sq=e.target.checked;draw()});
+const start=d=>{if(d&&Array.isArray(d.pts)&&d.pts.length)st=Object.assign(st,d);window.claude?.hot?.snapshot?.(()=>st);draw()};
+const ro=new ResizeObserver(()=>draw());ro.observe(svg);
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
