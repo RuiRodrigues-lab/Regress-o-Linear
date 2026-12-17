@@ -11,7 +11,7 @@ Resumo visual de regressão linear simples e múltipla, feito para estudar para 
 - **Armadilhas**: 18 afirmações falsas frequentes, com a correcção.
 - **Código R** pronto a copiar, do modelo à validação.
 
-Funciona em ecrã largo e no telemóvel, com tema claro e escuro (segue o do sistema).
+Funciona em ecrã largo e no telemóvel, com modo claro e escuro: por omissão segue o do sistema, e o botão na barra de navegação muda-o (a escolha fica guardada no browser).
 
 ## Estrutura
 
