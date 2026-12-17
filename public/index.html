@@ -353,7 +353,7 @@ footer h3{font-size:16px;color:var(--soft)}
     <div class="panel">
       <h3>Mínimos quadrados</h3>
       <p class="f">min Σ eᵢ² = min Σ (yᵢ − ŷᵢ)²</p>
-      <p class="small">Somam-se os <strong>quadrados</strong>: eliminam o sinal, penalizam mais os erros grandes e dão uma solução única. Com constante no modelo, Σ eᵢ = 0 (média dos resíduos nula).</p>
+      <p class="small">Somam-se os <strong>quadrados</strong>: eliminam o sinal, penalizam mais os erros grandes e dão uma solução única, desde que não haja colinearidade perfeita entre as X (ver Pressupostos). Com constante no modelo, Σ eᵢ = 0 (média dos resíduos nula).</p>
       <p class="small mute">Extra, não vem nos slides: na simples, β̂₁ = Σ(x − x̄)(y − ȳ) / Σ(x − x̄)² e β̂₀ = ȳ − β̂₁x̄. A recta passa sempre por (x̄, ȳ).</p>
     </div>
     <div class="panel">
@@ -535,7 +535,7 @@ footer h3{font-size:16px;color:var(--soft)}
     <tbody>
       <tr><td>Linearidade</td><td>Dispersão de Y com cada X; ZRESID vs ZPRED</td><td>Visual</td><td>nuvem aleatória, sem U nem S</td><td>modelo mal especificado, coeficientes enviesados</td><td>log, √, potências; termos quadráticos; modelos não lineares</td></tr>
       <tr><td>Normalidade dos resíduos</td><td>Histograma; Normal Q-Q</td><td>Shapiro-Wilk (resíduos normais) <code>shapiro.test()</code></td><td>p &gt; 0,05; pontos sobre a recta</td><td>testes t e F e IC pouco fiáveis (n pequeno)</td><td>n maior (TLC); log; tratar outliers; métodos robustos</td></tr>
-      <tr><td>Homocedasticidade</td><td>Resíduos padronizados vs ajustados</td><td>Breusch-Pagan (variância constante) <code>bptest()</code></td><td>p &gt; 0,05; sem funil</td><td>coeficientes não enviesados, mas erros-padrão errados: testes t inválidos</td><td>log(Y); erros-padrão robustos; reespecificar</td></tr>
+      <tr><td>Homocedasticidade</td><td>Resíduos padronizados vs ajustados</td><td>Breusch-Pagan (variância constante) <code>bptest()</code></td><td>p &gt; 0,05; sem funil</td><td>se o resto do modelo estiver bem especificado, coeficientes não enviesados; mas erros-padrão errados: testes t inválidos</td><td>log(Y); erros-padrão robustos; reespecificar</td></tr>
       <tr><td>Independência</td><td>Resíduos pela ordem ou no tempo</td><td>Durbin-Watson, 0 a 4 <code>dwtest()</code></td><td>DW ≈ 2</td><td>erros-padrão errados, significância sobrestimada</td><td>variáveis temporais; lags; Newey-West; modelos de séries</td></tr>
       <tr><td>Sem multicolinearidade</td><td>Correlações entre as X</td><td>VIF, tolerância, GVIF <code>car::vif()</code></td><td>VIF &lt; 5; tol. &gt; 0,20</td><td>erros-padrão inchados, coeficientes instáveis, sinais trocados; a previsão pode manter-se boa</td><td>tirar uma das variáveis; juntá-las num índice; escolher pela teoria; n maior</td></tr>
     </tbody>
