@@ -432,14 +432,14 @@ footer h3{font-size:16px;color:var(--soft)}
     </div>
     <ol class="notes" id="notes">
       <li data-n="1" tabindex="0"><b class="n">1</b><p><b>Fórmula</b> Y ~ X. Sexo, Região e Escolaridade são factores: entram como k − 1 dummies cada.</p></li>
-      <li data-n="2" tabindex="0"><b class="n">2</b><p><b>Resíduos</b>: mediana ≈ 0 e quartis quase simétricos (−5,4 e 6,6). O maior em valor absoluto é o mínimo: 29,38 / 9,256 ≈ 3,2 RSE. Isto ainda não é o resíduo padronizado, que também corrige o leverage: <code>max(abs(rstandard(modelo)))</code> dá 3,24, na observação 106. Potencial outlier, mas com Cook 0,05 não é influente.</p></li>
+      <li data-n="2" tabindex="0"><b class="n">2</b><p><b>Resíduos</b>: mediana ≈ 0 e quartis quase simétricos (−5,4 e 6,6). O maior em valor absoluto é o mínimo: 29,38 / 9,256 ≈ 3,2 RSE. Isto ainda não é o resíduo padronizado, que também corrige o leverage: <code>max(abs(rstandard(modelo)))</code> dá 3,24, na observação 106. Potencial outlier. Cook = 0,05: passa o corte 4/n ≈ 0,027 e merece atenção (é uma das 5 que o script assinala), mas fica longe de 1.</p></li>
       <li data-n="3" tabindex="0"><b class="n">3</b><p><b>Estimate = β̂.</b> Daqui sai a equação. Referências: Feminino, Norte, Secundário (as que não aparecem).</p></li>
       <li data-n="4" tabindex="0"><b class="n">4</b><p><b>Erro-padrão de β̂</b>: a sua precisão. A multicolinearidade incha-o. IC 95 % ≈ β̂ ± 2 × SE (<code>confint</code>).</p></li>
       <li data-n="5" tabindex="0"><b class="n">5</b><p><b>t = Estimate / Std. Error.</b> Experiência: 1,2485 / 0,08687 = 14,37.</p></li>
       <li data-n="6" tabindex="0"><b class="n">6</b><p><b>Teste t</b>, H₀: βᵢ = 0. p ≤ 0,05 → significativa. Não o são SexoMasculino (0,274) nem RegiaoSul (0,704), a cinzento. *** &lt; 0,001 · ** &lt; 0,01 · * &lt; 0,05 · . &lt; 0,1.</p></li>
       <li data-n="7" tabindex="0"><b class="n">7</b><p><b>RSE</b>: erro típico das previsões, nas unidades de Y (≈ 9,3 mil €). Os 141 g.l. são n − k − 1.</p></li>
       <li data-n="8" tabindex="0"><b class="n">8</b><p><b>R² e R² ajustado</b>: 87,7 % da variabilidade das vendas é explicada pelo modelo. Em RLM lê-se o ajustado (87,0 %). A diferença pequena só mostra que a penalização pelo número de preditores pesa pouco; se as variáveis contribuem vê-se nos testes F e t.</p></li>
-      <li data-n="9" tabindex="0"><b class="n">9</b><p><b>Teste F global</b>, H₀: β₁ = … = βₖ = 0. F = 125,3 com (k; n − k − 1) = (8; 141) g.l., p &lt; 2,2e-16 → o modelo tem capacidade explicativa.</p></li>
+      <li data-n="9" tabindex="0"><b class="n">9</b><p><b>Teste F global</b>, H₀: β₁ = … = βₖ = 0. F = 125,3 com (k; n − k − 1) = (8; 141) g.l., p &lt; 2,2e-16 → pelo menos um βⱼ ≠ 0: o modelo apresenta capacidade explicativa.</p></li>
     </ol>
   </div>
   <div class="g2 mt">
@@ -468,7 +468,7 @@ footer h3{font-size:16px;color:var(--soft)}
     <div class="panel">
       <h3>Teste F: significância global</h3>
       <p>H₀: β₁ = β₂ = … = βₖ = 0 · H₁: algum βⱼ ≠ 0</p>
-      <p><strong>p ≤ 0,05</strong> → rejeita H₀: o modelo tem capacidade explicativa.</p>
+      <p><strong>p ≤ 0,05</strong> → rejeita H₀: há evidência de que pelo menos um βⱼ ≠ 0, logo o modelo apresenta capacidade explicativa. Por si só, não diz se o modelo é bom a prever.</p>
       <p class="small mute">Para testar um factor inteiro (todas as dummies da Região) usa-se um F parcial, <code>anova(m_sem, m_com)</code>. Extra.</p>
     </div>
     <div class="panel">
@@ -520,7 +520,7 @@ footer h3{font-size:16px;color:var(--soft)}
     <div class="panel">
       <h3>Como escrever no exame (b III)</h3>
       <p class="small">Para cada pressuposto: gráfico → o que se vê → teste → H₀ → valor de p → decisão → conclusão.</p>
-      <p class="small"><em>"Homocedasticidade. No gráfico dos resíduos vs valores ajustados, os pontos formam uma nuvem aleatória em torno de 0, sem funil. Breusch-Pagan: H₀: existe homocedasticidade; BP = 8,68, p = 0,797 &gt; 0,05, não se rejeita H₀: não há evidência de heterocedasticidade, pelo que se assume homocedasticidade."</em></p>
+      <p class="small"><em>"Homocedasticidade. No gráfico dos resíduos vs valores ajustados, os pontos formam uma nuvem aleatória em torno de 0, sem funil. Breusch-Pagan: H₀: existe homocedasticidade; BP = 8,68 com 13 g.l., p = 0,797 &gt; 0,05, não se rejeita H₀: não há evidência de heterocedasticidade, pelo que se assume homocedasticidade."</em></p>
       <p class="small mute">Teste de Fev. 2025. Com n grande, desvios ligeiros à normalidade não comprometem os testes t e F (Teorema do Limite Central).</p>
     </div>
   </div>
@@ -542,6 +542,7 @@ footer h3{font-size:16px;color:var(--soft)}
   </table>
   </div>
   <p class="small mute" style="margin-top:8px">Na RL I juntam-se mais dois requisitos: Y quantitativa e resíduos com média zero. O que se assume é que o erro ε tem média zero dado X; com constante no modelo, a média dos resíduos é zero por construção, por isso não se testa.</p>
+  <p class="small mute">Na multicolinearidade, o pressuposto em sentido estrito é não haver colinearidade <strong>perfeita</strong>, por exemplo meter as k dummies em vez de k − 1: aí o coeficiente não se estima e o R devolve NA. A colinearidade <strong>elevada</strong> não impede a estimação, mas incha os erros-padrão e torna os β̂ instáveis; é essa que o VIF diagnostica.</p>
 
   <h3 class="mt2">Réguas dos limiares</h3>
   <div class="thr mt" id="thr"></div>
@@ -565,7 +566,7 @@ footer h3{font-size:16px;color:var(--soft)}
         </tbody>
       </table>
       <p class="small" style="margin-top:12px">Ex.: k = 13 e n = 300 → leverage &gt; 2 × 14 / 300 ≈ 0,093 merece atenção.</p>
-      <p class="small mute">O script da Aula 3 usa o corte de Cook 4/n, mais exigente: assinala 5 observações, quando nenhuma passa de 1.</p>
+      <p class="small mute">O script da Aula 3 usa o corte de Cook 4/n, mais exigente: assinala 5 observações, quando nenhuma passa de 1. Os dois cortes são indicativos e não se contradizem: acima de 4/n, vê com atenção; acima de 1, é influente.</p>
       <div class="say mt"><span class="k">Experimenta no gráfico do topo</span><p>Arrasta o ponto das 10 horas para baixo: a recta roda (leverage alto). Arrasta o das 5 horas o mesmo tanto: a recta quase não mexe.</p></div>
     </div>
   </div>
@@ -610,7 +611,7 @@ footer h3{font-size:16px;color:var(--soft)}
           <tr><td>RSE</td><td>menor</td><td>nas unidades de Y</td></tr>
           <tr><td>R² ajustado</td><td>maior</td><td>penaliza variáveis inúteis</td></tr>
           <tr><td>AIC</td><td>menor</td><td>o critério da docente</td></tr>
-          <tr><td>Cp de Mallows</td><td>menor</td><td>no teste 2025; na RL tende a escolher o mesmo modelo que o AIC</td></tr>
+          <tr><td>Cp de Mallows</td><td>menor, idealmente ≈ p</td><td>p = n.º de parâmetros. O teste 2025 usa o Cp mínimo; na RL tende a escolher o mesmo modelo que o AIC</td></tr>
           <tr><td>BIC</td><td>menor</td><td>no teste 2025; penaliza ln(n) por parâmetro, logo escolhe modelos mais pequenos</td></tr>
         </tbody>
       </table>
@@ -834,7 +835,7 @@ scales('rscale',[{n:'|r|',min:0,max:1,z:[[.3,'p1','< 0,3 fraca'],[.7,'p2','0,3 a
     fig(thumb(F,z),`<span class="pill bad">Problema</span><b>Funil</b> · heterocedasticidade: a variância cresce`),
     fig(thumb(Q1,{diag:true}),`<span class="pill ok">OK</span><b>Q-Q sobre a recta</b> · resíduos aproximadamente normais`),
     fig(thumb(Q2,{diag:true}),`<span class="pill bad">Problema</span><b>Q-Q curvo nas pontas</b> · assimetria, não normal`),
-    fig(thumb(o1,z),`<span class="pill ok">OK</span><b>Resíduos pela ordem sem padrão</b> · independência, DW ≈ 2`),
+    fig(thumb(o1,z),`<span class="pill ok">OK</span><b>Resíduos pela ordem sem padrão</b> · sem autocorrelação, DW ≈ 2`),
     fig(thumb(o2,z),`<span class="pill bad">Problema</span><b>Ondas seguidas</b> · autocorrelação positiva, DW &lt; 2`)
   ].join('');
 }
@@ -844,7 +845,7 @@ scales('thr',[
   {n:'VIF',d:'quanto a variância de β̂ incha',min:1,max:15,z:[[5,'ok','< 5 sem problemas'],[10,'warn','5 a 10 atenção'],[15,'bad','> 10 problema sério']]},
   {n:'Tolerância = 1/VIF',d:'parte de X não explicada pelas outras',min:0,max:.5,z:[[.1,'bad','< 0,10 sério'],[.2,'warn','0,10 a 0,20 possível'],[.5,'ok','> 0,20 sem problemas']]},
   {n:'GVIF^(1/(2·Df))',d:'factores com mais de 2 categorias',min:1,max:6,z:[[2,'ok','< 2 sem problema'],[5,'warn','2 a 5 possível'],[6,'bad','≥ 5 importante']]},
-  {n:'Durbin-Watson',d:'0 a 4; cortes 1,5 e 2,5 indicativos',min:0,max:4,z:[[1.5,'bad','bem abaixo de 2: autocorrelação positiva'],[2.5,'ok','≈ 2: independentes'],[4,'bad','bem acima de 2: negativa']]},
+  {n:'Durbin-Watson',d:'0 a 4; cortes 1,5 e 2,5 indicativos',min:0,max:4,z:[[1.5,'bad','bem abaixo de 2: autocorrelação positiva'],[2.5,'ok','≈ 2: sem autocorrelação de 1.ª ordem'],[4,'bad','bem acima de 2: negativa']]},
   {n:'|Resíduo padronizado|',d:'rstandard()',min:0,max:4.5,z:[[3,'ok','≤ 3 normal'],[4.5,'bad','> 3 potencial outlier']]},
   {n:'Distância de Cook',d:'cooks.distance()',min:0,max:1.6,z:[[1,'ok','≤ 1'],[1.6,'bad','> 1 influente']]}
 ]);
