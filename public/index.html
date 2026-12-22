@@ -288,6 +288,15 @@ footer h3{font-size:16px;color:var(--soft)}
     <div class="dec" id="dec"></div>
     <p class="cap">SQTotal = SQExp + SQRes; o R² é a parte azul. Dados do exemplo dos slides (RL I p. 31: horas de estudo × nota). Com estes dados o R dá ŷ = 6,60 + 1,35 × Horas e R² = 0,996. No exame, usa sempre os números do output que te derem.</p>
   </div>
+  <div class="intro" id="janeiro" style="grid-column:1/-1">
+    <h3>A avaliação de 13 de Janeiro de 2027</h3>
+    <div class="g3">
+      <div class="say"><span class="k">Actividade prática, em grupo</span><p>Só regressão linear, no R. Pode ser a pares ou sozinho. É do género do Exercício Integrador, mas mais curta e sem a descrição estatística inicial. A docente falou numa avaliação de 2&nbsp;h a 2&nbsp;h&nbsp;30.</p></div>
+      <div class="say"><span class="k">Parte individual, pequena</span><p>Regressão linear e regressão logística, talvez em verdadeiro ou falso ou escolha múltipla. A logística só tem uma aula, em Janeiro, e não está neste resumo.</p></div>
+      <div class="say"><span class="k">Conselho da docente</span><p>Leva o <a href="#codigo">script</a> preparado e muda só os nomes das variáveis. Guarda a consola e os gráficos num apêndice e deixa o tempo para a interpretação.</p></div>
+    </div>
+    <p class="small mute" style="margin:12px 0 0">Dito nas aulas de 09/12 e 16/12. Confirma no Moodle.</p>
+  </div>
 </div>
 </header>
 
@@ -373,6 +382,32 @@ footer h3{font-size:16px;color:var(--soft)}
     <div class="say"><span class="k">Interacção X₁ × X₂</span><p>Com Y = β₀ + β₁X₁ + β₂X₂ + β₃X₁X₂, o efeito de mais 1 em X₁ é <strong>β₁ + β₃X₂</strong>. Ex.: 5 + 2 × 2 = 9 com 2 anos de experiência, 5 + 2 × 10 = 25 com 10.</p></div>
   </div>
   <p class="small mute" style="margin-top:12px">Diz sempre "está associado a", nunca "provoca". Com log(Y) (Exercício 1 de RLM), o β̂ lê-se em percentagem: 100 × (e^β̂ − 1) %, que é ≈ 100·β̂ % para β̂ pequenos.</p>
+
+  <h3 class="mt2">Confere os sinais: o do β̂ deve ser igual ao do r</h3>
+  <div class="g2 mt">
+    <div>
+      <p class="small">Para cada X <strong>quantitativa</strong>, compara o sinal da correlação com Y e o sinal do coeficiente no modelo. A docente faz esta verificação logo a seguir ao output.</p>
+      <ul class="small">
+        <li><strong>Sinais iguais:</strong> coerente. É o caso dos dois exercícios das aulas.</li>
+        <li><strong>Sinais trocados:</strong> alerta. Vê primeiro as correlações entre as X e o VIF, porque a causa mais provável é a multicolinearidade. Confirma também se há erros nos dados.</li>
+        <li><strong>Alerta não é prova de erro.</strong> O r olha para a variável sozinha e o β̂ mantém as outras constantes, por isso o sinal pode mudar quando as X estão correlacionadas.</li>
+      </ul>
+    </div>
+    <div>
+      <table class="t">
+        <thead><tr><th>Variável</th><th>r com Y</th><th>β̂ no modelo</th><th>Sinais</th></tr></thead>
+        <tbody>
+          <tr><td>Área</td><td>0,74</td><td>2,04</td><td>+ e +</td></tr>
+          <tr><td>Idade</td><td>−0,19</td><td>−1,48</td><td>− e −</td></tr>
+          <tr><td>DistCentro</td><td>−0,12</td><td>−3,75</td><td>− e −</td></tr>
+          <tr><td>Experiência</td><td>0,276</td><td>1,249</td><td>+ e +</td></tr>
+          <tr><td>Formação</td><td>0,034</td><td>0,118</td><td>+ e +</td></tr>
+          <tr><td>Clientes</td><td>0,819</td><td>0,795</td><td>+ e +</td></tr>
+        </tbody>
+      </table>
+      <p class="small mute" style="margin-top:8px">As três primeiras são do Exercício 1 (Preço); as outras, do Exercício Integrador (Vendas). Só conta o sinal: r e β̂ têm escalas diferentes.</p>
+    </div>
+  </div>
 
   <div class="g2 mt2">
     <div>
@@ -537,7 +572,7 @@ footer h3{font-size:16px;color:var(--soft)}
       <tr><td>Normalidade dos resíduos</td><td>Histograma; Normal Q-Q</td><td>Shapiro-Wilk (resíduos normais) <code>shapiro.test()</code></td><td>p &gt; 0,05; pontos sobre a recta</td><td>testes t e F e IC pouco fiáveis (n pequeno)</td><td>n maior (TLC); log; tratar outliers; métodos robustos</td></tr>
       <tr><td>Homocedasticidade</td><td>Resíduos padronizados vs ajustados</td><td>Breusch-Pagan (variância constante) <code>bptest()</code></td><td>p &gt; 0,05; sem funil</td><td>se o resto do modelo estiver bem especificado, coeficientes não enviesados; mas erros-padrão errados: testes t inválidos</td><td>log(Y); erros-padrão robustos; reespecificar</td></tr>
       <tr><td>Independência</td><td>Resíduos pela ordem ou no tempo</td><td>Durbin-Watson, 0 a 4 <code>dwtest()</code></td><td>DW ≈ 2</td><td>erros-padrão errados, significância sobrestimada</td><td>variáveis temporais; lags; Newey-West; modelos de séries</td></tr>
-      <tr><td>Sem multicolinearidade</td><td>Correlações entre as X</td><td>VIF, tolerância, GVIF <code>car::vif()</code></td><td>VIF &lt; 5; tol. &gt; 0,20</td><td>erros-padrão inchados, coeficientes instáveis, sinais trocados; a previsão pode manter-se boa</td><td>tirar uma das variáveis; juntá-las num índice; escolher pela teoria; n maior</td></tr>
+      <tr><td>Sem multicolinearidade</td><td>Correlações entre as X; β̂ com sinal contrário ao do r</td><td>VIF, tolerância, GVIF <code>car::vif()</code></td><td>VIF &lt; 5; tol. &gt; 0,20</td><td>erros-padrão inchados, coeficientes instáveis, sinais trocados; a previsão pode manter-se boa</td><td>tirar uma das variáveis; juntá-las num índice; escolher pela teoria; n maior</td></tr>
     </tbody>
   </table>
   </div>
