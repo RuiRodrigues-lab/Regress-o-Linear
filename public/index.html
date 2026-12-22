@@ -932,7 +932,7 @@ hbar('aic',[['A · 8 var.',675.6,'var(--okz)'],['B · 6 var.',672.3,'var(--red)'
 
 /* ---------- overfitting & k-fold ---------- */
 hbar('ovf',[['A · treino',8,'var(--okz)','8,0'],['A · teste',9.2,'var(--slate)','9,2'],['B · treino',4.5,'var(--warnz)','4,5'],['B · teste',15,'var(--red)','15,0']],16);
-$('kf').innerHTML=[0,1,2,3,4].map(r=>`<div class="row"><span>Iter. ${r+1}</span>${[0,1,2,3,4].map(c=>`<i class="${c==r?'v':''}"></i>`).join('')}</div>`).join('')+`<div class="row"><span></span><span class="mute" style="grid-column:2/-1">vermelho: validação · azul: treino</span></div>`;
+$('kf').innerHTML=[0,1,2,3,4].map(r=>`<div class="row"><span>Iter. ${r+1}</span>${[0,1,2,3,4].map(c=>`<i class="${c==r?'v':''}"></i>`).join('')}</div>`).join('')+`<div class="row"><span></span><span class="mute" style="grid-column:2/-1">vermelho: validação · verde: treino</span></div>`;
 
 /* ---------- traps ---------- */
 const T=[
