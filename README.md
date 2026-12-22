@@ -9,7 +9,8 @@ Resumo visual de regressão linear simples e múltipla, feito para estudar para 
 - **Pressupostos**: galeria de gráficos de resíduos bons e maus, quadro com os testes (Shapiro-Wilk, Breusch-Pagan, Durbin-Watson, VIF) e réguas com os limiares.
 - **Outliers e influência**, **selecção de variáveis** (AIC, forward, backward, stepwise), **previsão e validação** (treino/teste, MAE, RMSE, k-fold).
 - **Armadilhas**: 18 afirmações falsas frequentes, com a correcção.
-- **Código R** pronto a copiar, do modelo à validação.
+- **Auto-teste**: 50 afirmações de verdadeiro ou falso, em rondas de 10 ou todas de uma vez; a justificação só aparece depois da resposta, e no fim dá para repetir as erradas.
+- **Código R** pronto a copiar, da importação dos dados à validação.
 
 Funciona em ecrã largo e no telemóvel, com modo claro e escuro: por omissão segue o do sistema, e o botão na barra de navegação muda-o (a escolha fica guardada no browser).
 

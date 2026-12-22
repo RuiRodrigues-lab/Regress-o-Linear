@@ -100,7 +100,7 @@ nav.toc{position:sticky;top:0;z-index:5;margin-top:24px;padding:10px 0;backgroun
 .navin{display:flex;align-items:center;gap:10px}
 nav.toc .scroll{flex:1;display:flex;gap:4px;padding:5px;background:var(--bg);border:1px solid var(--rule);border-radius:999px;box-shadow:var(--shadow);scrollbar-width:none}
 nav.toc .scroll::-webkit-scrollbar{display:none}
-nav.toc a{padding:7px 14px;text-decoration:none;font-size:14px;font-weight:600;white-space:nowrap;color:var(--mute);border-radius:999px;transition:color .15s,background .15s}
+nav.toc a{padding:7px 9px;text-decoration:none;font-size:14px;font-weight:600;white-space:nowrap;color:var(--mute);border-radius:999px;transition:color .15s,background .15s}
 nav.toc a:hover{color:var(--ink);background:var(--panel)}
 nav.toc a.cur{color:var(--onc);background:var(--slate)}
 #theme{flex:none;width:46px;height:46px;min-height:0;padding:0;display:grid;place-items:center;border-radius:50%;background:var(--bg);box-shadow:var(--shadow)}
@@ -234,6 +234,23 @@ table.t code{font-size:12.5px;color:var(--mute);background:none;padding:0;displa
 .trap .no{margin:0;font-weight:600;font-size:15px;line-height:1.45}
 .trap .yes{margin:12px 0 0;padding-top:12px;border-top:1px dashed color-mix(in srgb,var(--ink) 18%,transparent);font-size:14.5px;line-height:1.55;color:var(--soft)}
 
+/* auto-teste */
+.quiz{background:var(--panel);border-radius:var(--r);padding:clamp(18px,3vw,32px);max-width:820px}
+.quiz .qh{display:flex;justify-content:space-between;gap:12px;font-size:13.5px;font-weight:600;color:var(--mute);font-variant-numeric:tabular-nums}
+.qbar{height:6px;border-radius:3px;background:var(--rule);margin:10px 0 22px;overflow:hidden}
+.qbar i{display:block;height:100%;background:var(--slate);border-radius:3px;transition:width .25s}
+.quiz figure{max-width:340px;margin-bottom:18px}.quiz figure svg{background:var(--bg)}
+.qs{font:700 clamp(17px,2vw,20px)/1.45 var(--fh);margin:0 0 16px;outline:none}
+.qn{font-size:clamp(28px,4vw,38px);font-weight:800;letter-spacing:-.02em}
+.qr button{flex:1 1 130px;max-width:220px;min-height:50px}
+.quiz button:disabled{cursor:default;opacity:.5}.quiz button:disabled:active{transform:none}
+.quiz button.certo,.quiz button.errado{opacity:1;color:var(--ink);border-width:2px}
+.quiz button.certo{background:var(--okz);border-color:light-dark(#0f5132,#a6e3c8)}.quiz button.errado{background:var(--warnz);border-color:var(--red)}
+.qj{background:var(--bg);border-radius:var(--rs);padding:16px 18px;margin:16px 0 12px;font-size:15px;line-height:1.55}
+.qj p{margin:0 0 8px}.qj a,.ql a{font-size:14px;font-weight:600;color:var(--slate)}
+.ql{list-style:none;padding:0;margin:0 0 16px;display:grid;gap:10px}
+.ql li{background:var(--bg);border-radius:var(--rs);padding:16px 18px;margin:0;font-size:15px;line-height:1.5}.ql p{margin:0 0 6px}
+
 /* código */
 .codebox{position:relative}
 .codebox pre{background:var(--con);color:var(--coni);padding:24px 26px;margin:0;font:13px/1.7 var(--fc);border-radius:var(--r);box-shadow:0 24px 48px -28px rgba(8,12,24,.6)}
@@ -301,7 +318,7 @@ footer h3{font-size:16px;color:var(--soft)}
 </header>
 
 <nav class="toc" aria-label="Secções"><div class="wrap navin"><div class="scroll">
-<a href="#correlacao">Correlação</a><a href="#modelo">Modelo</a><a href="#coeficientes">Coeficientes</a><a href="#output">Output do R</a><a href="#qualidade">Qualidade</a><a href="#pressupostos">Pressupostos</a><a href="#outliers">Outliers</a><a href="#seleccao">Selecção</a><a href="#previsao">Previsão</a><a href="#armadilhas">Armadilhas</a><a href="#codigo">Código R</a>
+<a href="#correlacao">Correlação</a><a href="#modelo">Modelo</a><a href="#coeficientes">Coeficientes</a><a href="#output">Output do R</a><a href="#qualidade">Qualidade</a><a href="#pressupostos">Pressupostos</a><a href="#outliers">Outliers</a><a href="#seleccao">Selecção</a><a href="#previsao">Previsão</a><a href="#armadilhas">Armadilhas</a><a href="#autoteste">Auto-teste</a><a href="#codigo">Código R</a>
 </div><button id="theme" type="button" aria-label="Mudar o tema"><svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 13.4A8.5 8.5 0 1 1 10.6 3.5a6.6 6.6 0 0 0 9.9 9.9z"/></svg><svg class="i-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2M12 19.5v2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M2.5 12h2M19.5 12h2M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></svg></button></div></nav>
 
 <main>
@@ -721,14 +738,26 @@ footer h3{font-size:16px;color:var(--soft)}
   <div class="traps" id="traps"></div>
 </div></section>
 
+<section id="autoteste" class="band"><div class="wrap">
+  <div class="head"><div><p class="kick">Auto-teste</p><h2>Responde primeiro, vê a justificação depois</h2></div><span class="ref">Verdadeiro ou falso, como na Ficha 2</span></div>
+  <div class="quiz" id="quiz"></div>
+</div></section>
+
 <section id="codigo" class="band"><div class="wrap">
   <div class="head"><div><p class="kick">Código R</p><h2>O R de que precisas, pela ordem em que o usas</h2></div><span class="ref">script_RLM_vf.R (Aula 3)</span></div>
   <div class="codebox">
     <button type="button" id="bcopy">Copiar</button>
 <pre id="rcode"><span class="c"># ── A. Inferência: explicar Vendas com todos os dados ──</span>
-<span class="c"># Factores e categoria de referência (1.º nível = referência)</span>
+<span class="c"># Dados: o ficheiro tem de estar na pasta de trabalho, getwd()</span>
+dados &lt;- as.data.frame(readxl::read_excel("dados_RLM_simulados.xlsx"))   <span class="c"># se for CSV: read.csv("ficheiro.csv")</span>
+
+<span class="c"># Factores: o 1.º nível é a referência. Define-os a todos: sem levels, o R usa a ordem</span>
+<span class="c"># alfabética e a referência da Escolaridade passaria a ser Licenciatura</span>
+dados$Sexo &lt;- factor(dados$Sexo, levels = c("Feminino", "Masculino"))
 dados$Regiao &lt;- factor(dados$Regiao, levels = c("Norte", "Centro", "Sul"))
-dados$Regiao &lt;- relevel(dados$Regiao, ref = "Norte")   <span class="c"># alternativa: muda só a referência</span>
+dados$Escolaridade &lt;- factor(dados$Escolaridade, levels = c("Secundario", "Licenciatura", "Mestrado"))
+summary(dados)                        <span class="c"># confere as contagens: um nível mal escrito dá NA</span>
+<span class="c"># para mudar só a referência: dados$Regiao &lt;- relevel(dados$Regiao, ref = "Sul")</span>
 
 <span class="c"># Análise preliminar</span>
 cor(dados[, c("Vendas", "Experiencia", "Formacao", "Clientes")])
@@ -927,6 +956,106 @@ const T=[
  ['O melhor ajuste ao treino é o melhor modelo para prever.','Compara-se no teste. Treino bom e teste mau é overfitting.']
 ];
 $('traps').innerHTML=T.map(([a,b])=>`<div class="trap"><p class="no"><span class="pill bad">Falso</span>${a}</p><p class="yes">${b}</p></div>`).join('');
+
+/* ---------- auto-teste ---------- */
+{
+  /* gráficos de resíduos para as perguntas com figura */
+  const n=70,xs=[...Array(n)].map((_,i)=>-2+4*i/(n-1));
+  const zr=(P,o)=>()=>thumb(P,o||{zero:true});
+  const N2=()=>{let z;do z=N();while(Math.abs(z)>2.2);return z}; /* sem outliers, para a nuvem não levantar dúvidas */
+  const gNuvem=zr(xs.map(x=>[x,N2()])),gFunil=zr(xs.map(x=>[x,N()*(.12+.42*(x+2))])),gU=zr(xs.map(x=>[x,1.1*(x*x-1.33)+.45*N()]));
+  const v=[...Array(60)].map(()=>Math.exp(.9*N())).sort((a,b)=>a-b),m=v.reduce((a,b)=>a+b,0)/v.length,sd=Math.sqrt(v.reduce((a,b)=>a+(b-m)**2,0)/(v.length-1));
+  const gQQ=zr(v.map((y,i)=>[qn((i+.5)/v.length),(y-m)/sd]),{diag:true});
+  const capR='Resíduos padronizados (vertical) e valores ajustados (horizontal)',capQ='Q-Q plot: quantis dos resíduos (vertical) e da normal (horizontal)';
+  const SEC={correlacao:'Correlação',modelo:'Modelo',coeficientes:'Coeficientes',output:'Output do R',qualidade:'Qualidade',pressupostos:'Pressupostos',outliers:'Outliers',seleccao:'Selecção',previsao:'Previsão'};
+  /* [secção, afirmação, é verdadeira?, justificação, gráfico?, legenda?] */
+  const Q=[
+   ['correlacao','Numa regressão simples com declive negativo e R² = 0,49, o r de Pearson é −0,70.',1,'r = ±√0,49 = ±0,70, com o sinal do declive.'],
+   ['correlacao','r = −0,85 indica uma associação linear mais fraca do que r = 0,60.',0,'A força vê-se em |r|, e 0,85 é maior do que 0,60. O sinal só dá o sentido.'],
+   ['correlacao','Se r = 0,90 entre Publicidade e Vendas, mais 1 € de publicidade está associado a mais 0,90 € de vendas.',0,'O r não tem unidades nem diz quanto Y muda. Isso lê-se no declive, β̂₁.'],
+   ['modelo','Se o resíduo de uma observação é negativo, o modelo previu um valor acima do observado.',1,'e = y − ŷ. Se e < 0, então ŷ > y: o ponto está abaixo da recta.'],
+   ['modelo','O método dos mínimos quadrados escolhe a recta que torna a soma dos resíduos o mais pequena possível.',0,'Minimiza a soma dos <em>quadrados</em> dos resíduos. A soma simples dá zero, porque os positivos anulam os negativos.'],
+   ['modelo','Num modelo com constante, a média dos resíduos é zero mesmo que os pressupostos falhem.',1,'É zero por construção. Por isso não serve de prova de que o erro ε tem média zero.'],
+   ['coeficientes','Num modelo com constante, uma variável qualitativa com 5 categorias entra com 4 dummies.',1,'k categorias → k − 1 dummies. A que falta é a referência.'],
+   ['coeficientes','Com Norte como referência, RegiaoSul = −2 quer dizer que o Sul tem, em média, menos 2 do que o Centro.',0,'Compara o Sul com o Norte, a referência. Sul contra Centro é a diferença entre os dois coeficientes.'],
+   ['coeficientes','Com Economia como referência, Gestão = 3,5 e Marketing = 5,8. Logo, Marketing está, em média, 2,3 acima de Gestão.',1,'5,8 − 3,5 = 2,3. Os dois coeficientes comparam com a mesma referência, por isso podem subtrair-se.'],
+   ['coeficientes','Se mudares a categoria de referência de um factor, o R² do modelo muda.',0,'Mudam a constante e os coeficientes (e valores de p) das dummies desse factor. As previsões, o R² e o teste F ficam iguais.'],
+   ['coeficientes','Em ŷ = 10 + 5·X₁ + 3·X₂ + 2·X₁·X₂, mais uma unidade de X₁ está sempre associada a mais 5 em Y.',0,'O efeito de X₁ é 5 + 2·X₂. Só é 5 quando X₂ = 0.'],
+   ['coeficientes','Com log(Preço) como variável dependente, β̂ = 0,05 lê-se como cerca de mais 5 % no preço por cada unidade de X, mantendo o resto constante.',1,'100 × (e^0,05 − 1) = 5,1 %. Para β̂ pequenos, 100·β̂ % é uma boa aproximação.'],
+   ['coeficientes','Uma X tem r = 0,60 com Y e coeficiente negativo no modelo múltiplo. Isso prova que há um erro nos dados.',0,'É um alerta, não uma prova. A causa mais provável é a multicolinearidade: vê as correlações entre as X e o VIF.'],
+   ['coeficientes','A constante é o valor previsto de Y quando as X quantitativas valem 0 e as qualitativas estão na categoria de referência.',1,'É a definição. Muitas vezes não tem interpretação prática, por exemplo com idade 0.'],
+   ['output','Um modelo com 8 coeficientes além da constante e 141 graus de liberdade nos resíduos foi estimado com 150 observações.',1,'n = g.l. + k + 1 = 141 + 8 + 1 = 150.'],
+   ['output','Com Estimate = 1,2 e Std. Error = 0,4, o t value é 3.',1,'t = Estimate / Std. Error = 1,2 / 0,4 = 3.'],
+   ['output','SexoMasculino = 1,67 com p = 0,274: conclui-se que os homens vendem significativamente mais do que as mulheres.',0,'p > 0,05: não se rejeita H₀. Há uma diferença na amostra, mas não é estatisticamente significativa.'],
+   ['output','Um teste t com p = 0,274 prova que a variável não tem efeito nenhum sobre Y.',0,'Não rejeitar H₀ não a prova. Só diz que não há evidência suficiente de associação, mantendo o resto constante.'],
+   ['output','O Residual standard error lê-se nas unidades de Y.',1,'É o desvio-padrão dos resíduos. No Exercício Integrador, 9,256 são cerca de 9,3 mil €.'],
+   ['qualidade','O teste F pode ser significativo sem que nenhum dos testes t o seja.',1,'É um sinal clássico de multicolinearidade: em conjunto as X explicam Y, mas não se separa o contributo de cada uma.'],
+   ['qualidade','Se o teste F tem p < 0,05, todas as variáveis do modelo são significativas.',0,'Só diz que pelo menos um βⱼ é diferente de zero. Cada variável vê-se no seu teste t.'],
+   ['qualidade','Ao juntar uma variável ao modelo, o R² ajustado pode descer.',1,'Desce se a variável não compensar o grau de liberdade que gasta. O R² simples é que nunca desce.'],
+   ['qualidade','R² ajustado = 0,87 quer dizer que 87 % das previsões do modelo estão certas.',0,'Fala da variabilidade de Y explicada pelo modelo, não de uma taxa de acertos.'],
+   ['qualidade','Com SQTotal = 200 e SQRes = 50, o R² é 0,75.',1,'R² = 1 − SQRes / SQTotal = 1 − 50 / 200 = 0,75.'],
+   ['pressupostos','Shapiro-Wilk aos resíduos com p = 0,67: rejeita-se a normalidade.',0,'H₀ é a normalidade. Com p > 0,05 não se rejeita: não há evidência contra ela.'],
+   ['pressupostos','Breusch-Pagan com p = 0,13: não há evidência de heterocedasticidade ao nível de 5 %.',1,'H₀ é a homocedasticidade e p > 0,05, por isso não se rejeita.'],
+   ['pressupostos','Um VIF de 4,2 indica um problema sério de multicolinearidade.',0,'Pelos cortes dos slides, abaixo de 5 não há problema. Sério é acima de 10.'],
+   ['pressupostos','Uma tolerância de 0,08 corresponde a um VIF de 12,5 e aponta para um problema sério.',1,'VIF = 1 / 0,08 = 12,5. Tolerância < 0,10 e VIF > 10 são o mesmo corte.'],
+   ['pressupostos','Num factor com 3 categorias, lê-se o GVIF^(1/(2·Df)), com os cortes 2 e 5.',1,'Abaixo de 2 não há problema, de 2 a 5 é possível que haja, a partir de 5 é importante.'],
+   ['pressupostos','O pressuposto da normalidade exige que a variável Y tenha distribuição normal.',0,'Diz respeito aos resíduos, não a Y. É aos resíduos que se faz o Q-Q plot e o Shapiro-Wilk.'],
+   ['pressupostos','Durbin-Watson = 0,6 em dados mensais é bom sinal, porque está perto de 0.',0,'O valor bom é perto de 2. Muito abaixo de 2 aponta para autocorrelação positiva.'],
+   ['pressupostos','Em dados de 150 gestores, cada um observado uma só vez, o Durbin-Watson tem pouco interesse.',1,'São dados transversais: a ordem das linhas é arbitrária e o DW muda com ela.'],
+   ['pressupostos','Este gráfico é compatível com a homocedasticidade.',0,'É um funil: a dispersão dos resíduos cresce com os valores ajustados. Há heterocedasticidade.',gFunil,capR],
+   ['pressupostos','Este gráfico não mostra sinais de falta de linearidade nem de heterocedasticidade.',1,'É uma nuvem aleatória em torno de 0, sem curva nem funil.',gNuvem,capR],
+   ['pressupostos','Este gráfico sugere que a relação não é linear.',1,'É um padrão em U. Corrige-se, por exemplo, com um termo quadrático ou uma transformação.',gU,capR],
+   ['pressupostos','Neste gráfico, os resíduos são compatíveis com a distribuição normal.',0,'Os pontos fazem uma curva e afastam-se da recta nas pontas: a distribuição é assimétrica.',gQQ,capQ],
+   ['outliers','Uma observação pode ter leverage alto e não ser influente.',1,'Se seguir a tendência dos outros pontos, o resíduo é pequeno e a recta quase não muda.'],
+   ['outliers','Com k = 4 variáveis e n = 100, um leverage de 0,08 já passa o corte 2(k + 1)/n.',0,'O corte é 2 × 5 / 100 = 0,10, e 0,08 fica abaixo.'],
+   ['outliers','Um resíduo padronizado de −3,4 não levanta dúvidas, porque é negativo.',0,'Conta o valor absoluto. Fora de [−3, 3] é um potencial outlier.'],
+   ['seleccao','Para a mesma Y e as mesmas observações, um modelo com AIC = 512 é preferível a um com AIC = 498.',0,'Ganha o menor AIC, 498.'],
+   ['seleccao','Um AIC de 676, visto sozinho, já diz que o modelo é bom.',0,'O AIC não tem leitura isolada. Só serve para comparar modelos.'],
+   ['seleccao','No step(), se a linha &lt;none&gt; tem o menor AIC, o processo pára e o modelo fica como está.',1,'&lt;none&gt; é não mexer. Se nenhuma alteração baixa o AIC, acabou.'],
+   ['seleccao','RegiaoSul tem p = 0,70 e RegiaoCentro tem p = 0,04. O correcto é tirar só a dummy RegiaoSul.',0,'Um factor entra ou sai inteiro. Tirar uma só dummy juntaria o Sul ao Norte na referência.'],
+   ['seleccao','Uma variável com p = 0,09 pode ficar no modelo escolhido pelo AIC.',1,'O AIC avalia o modelo todo, não o p de cada variável. E pode haver razões teóricas para a manter.'],
+   ['previsao','Calculado com as mesmas previsões, o RMSE nunca é menor do que o MAE.',1,'O RMSE eleva os erros ao quadrado, por isso pesa mais os grandes. Só são iguais se todos os erros tiverem o mesmo tamanho.'],
+   ['previsao','RMSE = 4,5 no treino e 15,0 no teste: o modelo prevê bem dados novos.',0,'Treino bom e teste muito pior é overfitting.'],
+   ['previsao','Com dados mensais de 10 anos, o treino e o teste devem ser sorteados ao acaso.',0,'Respeita-se a ordem e os meses mais recentes vão para teste. Ao acaso, metia-se o futuro no treino.'],
+   ['previsao','Pode escolher-se as variáveis com todos os dados e só depois separar o conjunto de teste.',0,'Divide-se primeiro. Se o teste ajudar a escolher o modelo, o erro medido sai optimista.'],
+   ['previsao','Com ŷ = 850 + 18·Idade + 120·Homem + 60·Finanças, uma mulher de 30 anos, com o curso na categoria de referência, tem previsão de 1390.',1,'850 + 18 × 30 = 1390. As duas dummies ficam a 0.'],
+   ['previsao','O Lasso pode pôr coeficientes exactamente a zero. O Ridge só os encolhe.',1,'Por isso o Lasso também serve para seleccionar variáveis.']
+  ];
+  const box=$('quiz'),RN=10;
+  const baralha=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+  let monte=[],ronda=[],pos=0,erradas=[];
+  const vf=b=>b?'Verdadeira':'Falsa',lig=s=>`<a href="#${s}">Rever: ${SEC[s]}</a>`;
+  const topo=()=>{if(box.getBoundingClientRect().top<72)box.scrollIntoView({block:'start'})};
+  const comeca=l=>{ronda=l;pos=0;erradas=[];pergunta();topo()};
+  /* cada ronda tira do monte, para só haver repetições depois de saírem todas */
+  const dez=()=>{if(monte.length<RN)monte=baralha(Q);comeca(monte.splice(0,RN))};
+  const todas=()=>comeca(baralha(Q));
+  const accoes=(el,l)=>{el.innerHTML=l.map(([t,,p])=>`<button type="button"${p?' class="pri"':''}>${t}</button>`).join('');[...el.children].forEach((b,i)=>b.addEventListener('click',l[i][1]))};
+  function inicio(){
+    box.innerHTML=`<p class="qs">Decide se cada afirmação é verdadeira ou falsa. A justificação só aparece depois de responderes.</p><p class="small mute">São ${Q.length} afirmações. Cada ronda de ${RN} traz perguntas novas até saírem todas.</p><div class="btns"></div>`;
+    accoes(box.querySelector('.btns'),[[`Ronda de ${RN}`,dez,1],[`Todas as ${Q.length}`,todas]]);
+  }
+  function pergunta(){
+    const [s,t,r,j,g,cap]=ronda[pos],certas=pos-erradas.length;
+    box.innerHTML=`<div class="qh"><span>Pergunta ${pos+1} de ${ronda.length}</span><span>${certas} ${certas===1?'certa':'certas'}</span></div><div class="qbar"><i style="width:${pos/ronda.length*100}%"></i></div>${g?fig(g(),cap):''}<p class="qs" tabindex="-1">${t}</p><div class="btns qr"></div><div class="qf" role="status"></div>`;
+    const br=box.querySelector('.qr'),f=box.querySelector('.qf');
+    const responde=x=>{const ok=x===!!r;if(!ok)erradas.push(ronda[pos]);
+      [...br.children].forEach((b,i)=>{const eu=(i===0)===x;b.disabled=true;if(eu)b.classList.add(ok?'certo':'errado')});
+      f.innerHTML=`<div class="qj"><p><span class="pill ${ok?'ok':'bad'}">${ok?'Certo':'Errado'}</span><b>${vf(r)}.</b> ${j}</p>${lig(s)}</div><div class="btns"></div>`;
+      const fim=pos+1===ronda.length;
+      accoes(f.querySelector('.btns'),[[fim?'Ver resultado':'Seguinte',()=>{pos++;fim?resultado():pergunta();topo();box.querySelector('.qs').focus({preventScroll:true})},1]]);
+      f.querySelector('button').focus({preventScroll:true});
+      box.querySelector('.qbar i').style.width=(pos+1)/ronda.length*100+'%';
+      const c=pos+1-erradas.length;box.querySelector('.qh span:last-child').textContent=`${c} ${c===1?'certa':'certas'}`};
+    accoes(br,[['Verdadeiro',()=>responde(true)],['Falso',()=>responde(false)]]);
+  }
+  function resultado(){
+    const e=erradas,c=ronda.length-e.length;
+    box.innerHTML=`<p class="qs" tabindex="-1"><span class="qn">${c} em ${ronda.length}</span></p><p class="small mute">${e.length?'O que falhaste, com a secção a rever:':'Não falhaste nenhuma.'}</p>${e.length?`<ul class="ql">${e.map(([s,t,r,j,g,cap])=>`<li>${g?fig(g(),cap):''}<p><b>${t}</b></p><p>${vf(r)}. ${j}</p>${lig(s)}</li>`).join('')}</ul>`:''}<div class="btns"></div>`;
+    accoes(box.querySelector('.btns'),[...(e.length?[[e.length===1?'Repetir a errada':`Repetir as ${e.length} erradas`,()=>comeca(baralha(e)),1]]:[]),[`Nova ronda de ${RN}`,dez,!e.length],[`Todas as ${Q.length}`,todas]]);
+  }
+  inicio();
+}
 
 /* ---------- R output highlight ---------- */
 {
